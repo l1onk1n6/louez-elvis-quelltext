@@ -1,0 +1,228 @@
+# syntax=docker/dockerfile:1
+
+# =============================================================================
+# Louez Web App - Production Dockerfile (Turborepo Monorepo)
+# =============================================================================
+# Optimized multi-stage build for Next.js standalone output
+# Image size: ~150MB | Startup: <5s | Non-root user
+#
+# Features:
+# - Dedicated migrator target (run separately from app)
+# - Health checks for container orchestrators
+# - Non-root user for security
+# - Turborepo monorepo support
+#
+# Build:  docker build -f docker/Dockerfile.web -t louez-web .
+# Run:    docker run -p 3000:3000 --env-file .env louez-web
+# Migrate: docker build -f docker/Dockerfile.web --target migrator -t louez-migrator .
+# EasyPanel (no build target): use docker/Dockerfile.web for app and
+# docker/Dockerfile.web.migrator for migrations.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Stage 1: Dependencies
+# Install all npm dependencies in isolated stage for better caching
+# -----------------------------------------------------------------------------
+FROM node:22.23.4-alpine AS deps
+
+# libc6-compat is needed for some npm packages on Alpine
+RUN apk add --no-cache libc6-compat
+
+WORKDIR /app
+
+# Copy workspace configuration files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json .npmrc ./
+
+# Copy all package.json files for workspace packages
+COPY packages/api/package.json ./packages/api/
+COPY packages/auth/package.json ./packages/auth/
+COPY packages/config/package.json ./packages/config/
+COPY packages/types/package.json ./packages/types/
+COPY packages/utils/package.json ./packages/utils/
+COPY packages/validations/package.json ./packages/validations/
+COPY packages/voice/package.json ./packages/voice/
+COPY packages/db/package.json ./packages/db/
+COPY packages/ui/package.json ./packages/ui/
+COPY packages/email/package.json ./packages/email/
+COPY packages/pdf/package.json ./packages/pdf/
+COPY packages/mcp/package.json ./packages/mcp/
+COPY apps/web/package.json ./apps/web/
+COPY apps/voice-relay/package.json ./apps/voice-relay/
+
+# pnpm reads every patchedDependencies file before installing, and @louez/web
+# installs the Graphical editor from a tarball kept in the repository (file:
+# dependency): both must be in place for the frozen install.
+COPY patches/@graphical__editor@1.0.4.patch ./patches/
+COPY apps/web/graphical/packages/editor-1.0.4.tgz ./apps/web/graphical/packages/
+
+# Install dependencies using pnpm. The first pnpm invocation also makes
+# corepack download the pinned pnpm from the npm registry — the stage's first
+# network access — so both are retried: build hosts occasionally fail DNS
+# resolution transiently (EAI_AGAIN) and a blind retry is all it takes.
+RUN corepack enable pnpm && \
+    (pnpm install --frozen-lockfile || \
+     (sleep 10 && pnpm install --frozen-lockfile) || \
+     (sleep 30 && pnpm install --frozen-lockfile))
+
+# -----------------------------------------------------------------------------
+# Stage 2: Builder
+# Build the Next.js application with standalone output using Turborepo
+# -----------------------------------------------------------------------------
+FROM node:22.23.4-alpine AS builder
+
+WORKDIR /app
+
+# Build-time env vars forwarded by EasyPanel (`--build-arg ...`)
+ARG SKIP_ENV_VALIDATION=true
+ARG DATABASE_URL
+
+# Public deployment config is read by the server at runtime and passed to the
+# browser through PublicEnvProvider. The artifact version is intentionally
+# immutable and remains the only NEXT_PUBLIC_ build argument.
+ARG NEXT_PUBLIC_APP_VERSION
+
+# Optional: the public bucket URL, the only remote host the image optimizer
+# may fetch. Without it (the published image), stored images load directly
+# from the bucket instead.
+ARG S3_PUBLIC_URL
+
+# Copy dependencies
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/packages/api/node_modules ./packages/api/node_modules
+COPY --from=deps /app/packages/auth/node_modules ./packages/auth/node_modules
+# @louez/config is source-only and has no node_modules directory.
+COPY --from=deps /app/packages/types/node_modules ./packages/types/node_modules
+COPY --from=deps /app/packages/utils/node_modules ./packages/utils/node_modules
+COPY --from=deps /app/packages/validations/node_modules ./packages/validations/node_modules
+COPY --from=deps /app/packages/voice/node_modules ./packages/voice/node_modules
+COPY --from=deps /app/packages/db/node_modules ./packages/db/node_modules
+COPY --from=deps /app/packages/ui/node_modules ./packages/ui/node_modules
+COPY --from=deps /app/packages/email/node_modules ./packages/email/node_modules
+COPY --from=deps /app/packages/pdf/node_modules ./packages/pdf/node_modules
+COPY --from=deps /app/packages/mcp/node_modules ./packages/mcp/node_modules
+COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
+
+# Copy source code
+COPY . .
+
+# Disable telemetry during build
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
+ENV SKIP_ENV_VALIDATION=${SKIP_ENV_VALIDATION}
+ENV DATABASE_URL=${DATABASE_URL}
+ENV S3_PUBLIC_URL=${S3_PUBLIC_URL}
+
+# Reuse the pnpm tarball corepack already fetched in `deps`. Each stage has its
+# own filesystem, so without this the builder downloads pnpm from the npm
+# registry a second time — a second chance for a build to die on a transient DNS
+# or registry failure, having nothing to do with the code being built.
+COPY --from=deps /root/.cache/node/corepack /root/.cache/node/corepack
+
+# The contract demo shows the pages of the real contract PDF as images. Its scenes import the
+# date snapshot written alongside them, so both are generated before the app is bundled: images
+# and scenes then carry the same dates, those of the build.
+# The script imports the compiled voice catalog through the app configuration.
+# Build it here because this script runs before Turbo builds app dependencies.
+RUN apk add --no-cache poppler-utils && \
+    corepack enable pnpm && \
+    pnpm --filter=@louez/voice build && \
+    pnpm --filter=@louez/web demo:documents
+
+# Build the application using Turborepo. CI supplies the commit SHA; direct
+# EasyPanel builds fall back to a unique build identifier without manual input.
+RUN corepack enable pnpm && \
+    APP_VERSION="${NEXT_PUBLIC_APP_VERSION:-build-$(date -u +%Y%m%d%H%M%S)}" && \
+    NEXT_PUBLIC_APP_VERSION="${APP_VERSION}" pnpm turbo run build --filter=@louez/web --env-mode=loose
+
+# -----------------------------------------------------------------------------
+# Stage 3: Migrator
+# One-off image used to run database migrations
+# -----------------------------------------------------------------------------
+FROM node:22.23.4-alpine AS migrator
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Copy node_modules needed by the migration runner (drizzle-orm, mysql2, and their deps)
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/packages/db/node_modules ./packages/db/node_modules
+
+# Copy the migration script, the runner it shares with the app, and the migration files
+COPY --from=builder /app/docker/migrate.mjs ./docker/migrate.mjs
+COPY --from=builder /app/packages/db/src/migration-runner.mjs ./packages/db/src/migration-runner.mjs
+COPY --from=builder /app/packages/db/src/billing-service-tables.mjs ./packages/db/src/billing-service-tables.mjs
+COPY --from=builder /app/packages/db/src/migrations ./migrations
+
+CMD ["node", "docker/migrate.mjs"]
+
+# -----------------------------------------------------------------------------
+# Stage 4: App (Production)
+# Minimal image with only the standalone build output
+# -----------------------------------------------------------------------------
+FROM node:22.23.4-alpine AS app
+
+WORKDIR /app
+
+# Install wget for health checks and create non-root user.
+# fontconfig + ttf-liberation: sharp/librsvg rasterizes the Swiss QR payment
+# part (apps/web/lib/pdf/qr-zahlteil.ts) and SVG logos with the fonts of the
+# OS. Without any font every letter came out as a box. Liberation Sans is the
+# QR-bill style guide's allowed substitute for Helvetica/Arial (~5 MB).
+# qr-zahlteil.ts asks for "Helvetica"; the fc-match check fails the build if
+# fontconfig does not map it to Liberation Sans.
+RUN apk add --no-cache wget fontconfig ttf-liberation && \
+    fc-match -f '%{family[0]}\n' Helvetica | grep -qx 'Liberation Sans' && \
+    addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+# Production environment
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+# Copy standalone build (includes server.js and minimal node_modules)
+# The standalone output preserves the monorepo structure
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+
+# Copy public assets (static files) - must match monorepo structure
+# --chown so the non-root nextjs user can read them regardless of the
+# permissions the files had on the build host. The demo posters under
+# public/demo-posters are the committed ones: capturing all of them took longer
+# than the rest of the build, so `demo:posters` is run by hand when a scene changes.
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+
+# Changelog write-ups, read from disk at request time. next.config.ts also lists
+# them in outputFileTracingIncludes for non-Docker deployments; copying them here
+# makes the image independent of whether that trace resolved.
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/content ./apps/web/content
+
+# Copy SQL migrations so the app can set up an empty database at startup
+# (setupDatabase in packages/db runs them programmatically — drizzle-kit is
+# a dev tool and is not available in this image)
+COPY --from=builder --chown=nextjs:nodejs /app/packages/db/src/migrations ./migrations
+ENV MIGRATIONS_FOLDER=/app/migrations
+
+# Entrypoint generates a persistent AUTH_SECRET under /app/data when the
+# operator provides none (standalone zero-config path). The directory must
+# exist owned by the runtime user so a named volume inherits its ownership.
+COPY --chown=nextjs:nodejs docker/entrypoint.sh ./docker/entrypoint.sh
+RUN chmod +x ./docker/entrypoint.sh && \
+    mkdir -p /app/data /app/.evlog/logs && \
+    chown -R nextjs:nodejs /app/data /app/.evlog
+
+# Switch to non-root user
+USER nextjs
+
+# Expose application port
+EXPOSE 3000
+
+# Health check for container orchestrators (EasyPanel, Dokploy, Kubernetes)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD sh -c "wget --no-verbose --tries=1 --spider http://localhost:\${PORT:-3000}/api/health || exit 1"
+
+# Start standalone Next.js server
+ENTRYPOINT ["./docker/entrypoint.sh"]
+CMD ["node", "apps/web/server.js"]

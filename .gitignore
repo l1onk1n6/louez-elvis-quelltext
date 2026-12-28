@@ -1,0 +1,104 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+.pnp
+.pnp.js
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+
+# misc
+.DS_Store
+.tmp/
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.evlog/
+
+# Local env files
+.env*
+
+# Keep the variable lists
+!.env.example
+!.env.schema
+
+# Build Outputs
+.next/
+out/
+build
+dist
+
+# Turbo
+.turbo
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Local agent settings
+.claude/settings.local.json
+.claude/worktrees/
+
+# Local agent context and working documents
+/CONTEXT.md
+/.agent-docs/*
+!/.agent-docs/.gitkeep
+
+# Local development playground routes
+/apps/web/app/dev/
+
+# Internal documentation (not for public release)
+tasks/
+specs/
+SPECIFICATIONS*.md
+# Planning artefacts: carry commercial figures, vendor terms and margins
+/docs/plans/
+# Help Center working copy: drafts plus internal audits and risk registers
+/docs/help-center/
+
+# Internal scripts (root level only)
+/scripts/*
+# ...except the scripts package.json runs and the files they import
+# (scripts/tracked-scripts.test.mjs fails when one of them is ignored)
+!/scripts/audit-duplicates.mjs
+!/scripts/billing-marks.test.mjs
+!/scripts/billing-prices.test.mjs
+!/scripts/release-notes.mjs
+!/scripts/release-notes.test.mjs
+!/scripts/reservation-writes.test.mjs
+!/scripts/source-scan.mjs
+!/scripts/storefront-qa/
+!/scripts/tracked-scripts.test.mjs
+.playwright-cli
+.email-previews/
+.localify/project.json
+
+# pnpm store accidentally created in-repo by sandboxed runs
+.pnpm-store/
+
+# Local MCP servers (Gleap, OAuth per developer)
+.mcp.json
+.codex/config.toml

@@ -1,0 +1,140 @@
+# Automatische Pruefung fuer Elvis' Buchungsanlage: Typen und Tests bei jedem
+# Push auf main und jedem Pull Request dorthin.
+#
+# Ausloeser:
+# - Push auf `main` und Pull Request gegen `main`.
+# - Von Hand (Run workflow).
+# Versions-Tags `v*-elvis.*` loesen diesen Workflow nicht aus; die baut
+# `elvis-abbild.yml`.
+#
+# Die Typpruefung ist dieselbe wie lokal (`pnpm type-check`: turbo ueber alle
+# Pakete mit type-check-Skript -- apps/web `next typegen && tsc --noEmit`,
+# packages/voice und apps/voice-relay `tsc --noEmit`).
+# Die Tests sind die test-Skripte aller Pakete (wie `pnpm test`), in drei
+# Teilen wie upstream (api, web, Rest), mit einer Wegwerf-MySQL: seit v3
+# ueberspringen sich die Datenbank-Faelle NICHT mehr, sie scheitern ohne
+# TEST_DATABASE_URL. Die Testdatenbank laeuft durch alle Wanderungen,
+# die eigenen eingeschlossen -- das prueft G1 bei jedem Lauf mit.
+name: "Elvis: Pruefung"
+
+on:
+  push:
+    branches: [main, v3/umstellung]
+  pull_request:
+    branches: [main, v3/umstellung]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elvis-pruefung-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SKIP_ENV_VALIDATION: "true"
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  typen:
+    name: Typen
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version aus `packageManager` in package.json (pnpm@10.27.0).
+      - uses: pnpm/action-setup@v4
+
+      # Wie docker/Dockerfile.web (node:22.23.4-alpine).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: pnpm
+
+      - name: Abhaengigkeiten (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Typpruefung
+        # Ein Paket nach dem anderen: der private Lauf hat 7 GB; turbo prueft
+        # sonst web (tsc ~3,2 GB) und api gleichzeitig, und der Runner stirbt
+        # (21.12.2026: Schritt nach 4 min «cancelled», Runner verloren).
+        run: pnpm exec turbo run type-check --concurrency=1
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
+  tests:
+    name: Tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Grenzen fuer den privaten 2-Kern-Runner: api lief 21.12.2026 in
+          # 30 min nicht durch (upstream: 25 min auf 4 Kernen).
+          - name: api
+            timeout: 70
+            run: pnpm exec turbo run test --continue --env-mode=loose --filter=@louez/api
+          - name: web
+            timeout: 80
+            run: pnpm exec turbo run test --continue --env-mode=loose --filter=@louez/web
+          - name: rest
+            timeout: 50
+            run: >-
+              pnpm exec turbo run test --continue --env-mode=loose --filter=!@louez/api --filter=!@louez/web
+              && node --test "scripts/**/*.test.mjs"
+    # Wegwerf-MySQL fuer die Datenbank-Faelle (wie upstream ci.yml).
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: louez_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pci --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Server-URL: jede Suite mit @louez/db/testing legt ihre eigene Datenbank an.
+      TEST_DATABASE_URL: mysql://root:ci@127.0.0.1:3306
+      # G3: die Agenten-API (REST/MCP mit Schluessel oder OAuth) ist auf der
+      # Anlage aus, bis ELVIS_AGENT_API=on. Die Transport-Tests pruefen sie
+      # eingeschaltet -- mit den Menuerechten, die auch dann gelten. Dass sie
+      # ohne den Schalter aus ist, prueft platform/menu-access.test.ts.
+      ELVIS_AGENT_API: "on"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: pnpm
+      - name: Abhaengigkeiten (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Testdatenbank durch alle Wanderungen
+        run: pnpm --filter @louez/db db:migrate:run
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}/louez_test
+      - name: Tests
+        # AUSNAHMELISTE -- jeder Eintrag ist ein Testname (regulaerer Ausdruck
+        # fuer --test-skip-pattern), mit Datei und Grund. Neue Eintraege nur mit
+        # Grund; behobene sofort entfernen. Zurzeit leer: den Fall aus elvis.9
+        # (util.payment-refunds.test.ts, Stripe-Erstattung) besteht v3 upstream;
+        # kehrt er mit G5 zurueck, kommt er hier mit Grund wieder hinein.
+        run: ${{ matrix.run }}
+        env:
+          PRICING_LOCK_TEST_DATABASE_URL: ${{ env.TEST_DATABASE_URL }}/louez_test
+
+  # Ein Ergebnis fuer Typen und alle Testteile.
+  pruefen:
+    name: Typen und Tests
+    needs: [typen, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.typen.result }}" = "success" && test "${{ needs.tests.result }}" = "success"

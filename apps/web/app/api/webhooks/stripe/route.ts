@@ -1,0 +1,323 @@
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
+import type Stripe from 'stripe'
+import { stripe } from '@/lib/stripe/client'
+import { db } from '@louez/db'
+import { aiCredits, aiCreditTransactions, stores } from '@louez/db'
+import { and, eq, sql } from 'drizzle-orm'
+import { notifySmsCreditsTopup } from '@/lib/discord/platform-notifications'
+import { reconcilePayAsYouGoInvoice } from '@/lib/pay-as-you-go'
+import { creditSmsTopup } from '@/lib/sms/topup-credits'
+import {
+  handleSubscriptionCheckoutCompleted,
+  handleSubscriptionDeleted,
+  handleSubscriptionUpdated,
+} from '@/lib/stripe/subscription-webhooks'
+import { env } from '@/env'
+import { isBillingEnabled } from '@/lib/billing/mode'
+
+export async function POST(request: Request) {
+  // Every event below is platform billing (plans, top-ups, invoices): an instance that
+  // does not bill its stores has no platform webhook.
+  if (!isBillingEnabled()) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
+
+  const body = await request.text()
+  const headersList = await headers()
+  const signature = headersList.get('stripe-signature')
+
+  if (!signature) {
+    return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
+  }
+
+  if (!env.STRIPE_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 })
+  }
+
+  let event: Stripe.Event
+
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET)
+  } catch (err) {
+    console.error('Webhook signature verification failed:', err)
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+  }
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed':
+        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session)
+        break
+
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdated(event.data.object, {
+          id: event.id,
+          created: event.created,
+          subscription: event.data.object,
+          previousAttributes: event.data.previous_attributes,
+        })
+        break
+
+      case 'customer.subscription.deleted':
+        await handleSubscriptionDeleted(event.data.object, event.created)
+        break
+
+      case 'invoice.paid':
+      case 'invoice.payment_succeeded': {
+        const invoice = event.data.object as Stripe.Invoice
+        if (invoice.metadata?.type === 'ai_credit_topup') {
+          await handleAiCreditInvoicePaid(invoice)
+        } else {
+          await handlePayAsYouGoInvoiceEvent(invoice, 'paid')
+        }
+        break
+      }
+
+      case 'invoice.payment_failed':
+      case 'invoice.marked_uncollectible': {
+        const invoice = event.data.object as Stripe.Invoice
+        if (invoice.metadata?.type === 'ai_credit_topup') {
+          await handleAiCreditInvoiceFailed(invoice)
+        } else {
+          await handlePayAsYouGoInvoiceEvent(invoice, 'failed')
+        }
+        break
+      }
+
+      default:
+        console.log(`Unhandled event type: ${event.type}`)
+    }
+
+    return NextResponse.json({ received: true })
+  } catch (error) {
+    console.error('Webhook handler error:', error)
+    return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 })
+  }
+}
+
+async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+  const { type } = session.metadata || {}
+
+  // Handle SMS top-up payment
+  if (type === 'sms_topup' && session.mode === 'payment') {
+    await handleSmsTopupCompleted(session)
+    return
+  }
+
+  // Handle AI advisor credit top-up payment
+  if (type === 'ai_credit_topup' && session.mode === 'payment') {
+    await handleAiCreditTopupCompleted(session)
+    return
+  }
+
+  // A plan bought through Checkout (lib/stripe/subscription-webhooks.ts).
+  if (session.mode !== 'subscription') return
+  await handleSubscriptionCheckoutCompleted(session)
+}
+
+/**
+ * Reconcile a pay-as-you-go month-end invoice when Stripe reports its outcome.
+ * Closes the loop for hosted (send_invoice) invoices and for charge_automatically
+ * invoices that succeed/fail via dunning after the initial month-end run.
+ */
+async function handlePayAsYouGoInvoiceEvent(
+  invoice: Stripe.Invoice,
+  outcome: 'paid' | 'failed',
+) {
+  if (invoice.metadata?.type !== 'pay_as_you_go' || !invoice.id) return
+  await reconcilePayAsYouGoInvoice(invoice.id, outcome)
+}
+
+/**
+ * Handle SMS top-up payment completion
+ * Credits the store with purchased SMS credits, once per top-up however
+ * often Stripe delivers the event (lib/sms/topup-credits.ts).
+ */
+async function handleSmsTopupCompleted(session: Stripe.Checkout.Session) {
+  const { storeId, transactionId } = session.metadata || {}
+
+  if (!storeId || !transactionId) {
+    console.error('Missing metadata in SMS top-up checkout session')
+    return
+  }
+
+  const paymentIntentId =
+    typeof session.payment_intent === 'string'
+      ? session.payment_intent
+      : (session.payment_intent?.id ?? null)
+  const { credited } = await creditSmsTopup({
+    transactionId,
+    storeId,
+    checkoutSessionId: session.id,
+    paymentIntentId,
+    paymentStatus: session.payment_status,
+    amountTotal: session.amount_total,
+    currency: session.currency,
+  })
+  if (credited === 0) {
+    console.log(`SMS top-up not credited (unknown, or already processed): ${transactionId}`)
+    return
+  }
+
+  // Platform admin notification
+  const store = await db.query.stores.findFirst({ where: eq(stores.id, storeId) })
+  if (store) {
+    notifySmsCreditsTopup({ id: store.id, name: store.name, slug: store.slug }, credited).catch(
+      () => {},
+    )
+  }
+
+  console.log(`SMS top-up completed for store ${storeId}: ${credited} credits added`)
+}
+
+/**
+ * Handle AI advisor credit top-up completion — credits the store's prepaid
+ * balance and marks the transaction paid. Idempotent under duplicate webhook
+ * deliveries via a row lock on the pending transaction.
+ */
+async function handleAiCreditTopupCompleted(session: Stripe.Checkout.Session) {
+  const { storeId, transactionId } = session.metadata || {}
+  if (!storeId || !transactionId) {
+    console.error('Missing metadata in AI credit top-up checkout session')
+    return
+  }
+
+  await db.transaction(async (tx) => {
+    // Lock the pending transaction to serialize duplicate deliveries.
+    const [txn] = await tx
+      .select()
+      .from(aiCreditTransactions)
+      .where(eq(aiCreditTransactions.id, transactionId))
+      .for('update')
+
+    if (!txn) {
+      console.error(`AI credit top-up transaction not found: ${transactionId}`)
+      return
+    }
+    if (txn.status !== 'pending') {
+      console.log(`AI credit top-up already processed: ${transactionId}`)
+      return
+    }
+
+    // Ensure the balance row exists, then credit the purchased amount.
+    await tx
+      .insert(aiCredits)
+      .values({ storeId })
+      .onDuplicateKeyUpdate({ set: { storeId } })
+    await tx
+      .update(aiCredits)
+      .set({
+        balanceMicro: sql`${aiCredits.balanceMicro} + ${txn.creditsMicro}`,
+        totalPurchasedMicro: sql`${aiCredits.totalPurchasedMicro} + ${txn.creditsMicro}`,
+        updatedAt: new Date(),
+      })
+      .where(eq(aiCredits.storeId, storeId))
+
+    await tx
+      .update(aiCreditTransactions)
+      .set({
+        status: 'completed',
+        stripePaymentIntentId:
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : null,
+        completedAt: new Date(),
+      })
+      .where(eq(aiCreditTransactions.id, transactionId))
+  })
+
+  // Promote the saved card to the customer default so off-session auto-top-up
+  // can charge it later (Checkout with setup_future_usage saves the card but
+  // does not set it as the default payment method).
+  try {
+    const customerId =
+      typeof session.customer === 'string' ? session.customer : null
+    const paymentIntentId =
+      typeof session.payment_intent === 'string'
+        ? session.payment_intent
+        : null
+    if (customerId && paymentIntentId) {
+      const pi = await stripe.paymentIntents.retrieve(paymentIntentId)
+      const pm = typeof pi.payment_method === 'string' ? pi.payment_method : null
+      if (pm) {
+        const customer = await stripe.customers.retrieve(customerId)
+        if (
+          !customer.deleted &&
+          !customer.invoice_settings?.default_payment_method
+        ) {
+          await stripe.customers.update(customerId, {
+            invoice_settings: { default_payment_method: pm },
+          })
+        }
+      }
+    }
+  } catch (err) {
+    console.error(
+      'Failed to set default payment method after AI credit top-up:',
+      err,
+    )
+  }
+
+  console.log(`AI credit top-up completed for store ${storeId}`)
+}
+
+/**
+ * Off-session auto-top-up invoice paid → credit the balance and complete the
+ * transaction. Idempotent via a row lock on the pending transaction. Amounts
+ * come from the DB row, never from the webhook payload.
+ */
+async function handleAiCreditInvoicePaid(invoice: Stripe.Invoice) {
+  const transactionId = invoice.metadata?.transactionId
+  const storeId = invoice.metadata?.storeId
+  if (!transactionId || !storeId) return
+
+  await db.transaction(async (tx) => {
+    const [txn] = await tx
+      .select()
+      .from(aiCreditTransactions)
+      .where(eq(aiCreditTransactions.id, transactionId))
+      .for('update')
+
+    // Credit as long as it hasn't been credited yet — covers a late 'failed'
+    // event arriving before this 'paid' one (out-of-order webhook delivery).
+    if (!txn || txn.status === 'completed') return
+
+    await tx
+      .insert(aiCredits)
+      .values({ storeId })
+      .onDuplicateKeyUpdate({ set: { storeId } })
+    await tx
+      .update(aiCredits)
+      .set({
+        balanceMicro: sql`${aiCredits.balanceMicro} + ${txn.creditsMicro}`,
+        totalPurchasedMicro: sql`${aiCredits.totalPurchasedMicro} + ${txn.creditsMicro}`,
+        updatedAt: new Date(),
+      })
+      .where(eq(aiCredits.storeId, storeId))
+
+    await tx
+      .update(aiCreditTransactions)
+      .set({ status: 'completed', completedAt: new Date() })
+      .where(eq(aiCreditTransactions.id, transactionId))
+  })
+
+  console.log(`AI credit auto-top-up completed for store ${storeId}`)
+}
+
+/** Off-session auto-top-up charge failed → mark the transaction failed. */
+async function handleAiCreditInvoiceFailed(invoice: Stripe.Invoice) {
+  const transactionId = invoice.metadata?.transactionId
+  if (!transactionId) return
+  // Only a still-pending charge may transition to failed — never clobber a
+  // 'completed' row (e.g. paid processed before a late failure event).
+  await db
+    .update(aiCreditTransactions)
+    .set({ status: 'failed' })
+    .where(
+      and(
+        eq(aiCreditTransactions.id, transactionId),
+        eq(aiCreditTransactions.status, 'pending'),
+      ),
+    )
+}

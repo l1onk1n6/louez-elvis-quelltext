@@ -1,0 +1,421 @@
+import type {
+  productPricingTiers,
+  productSeasonalPricing,
+  productSeasonalPricingTiers,
+  products,
+} from "@louez/db/schema";
+import type {
+  AppliedProductPromotion,
+  BookingAttributeAxis,
+  DurationRoundingMode,
+  PricingKind,
+  PricingMode,
+  ProductPromotion,
+  ProductTaxSettings,
+  Rate,
+  StockKind,
+} from "@louez/types";
+import {
+  applyProductPromotion,
+  calculateDuration,
+  calculateFixedPrice,
+  calculateSeasonalAwarePrice,
+  type SeasonalPricingConfig,
+} from "@louez/utils";
+
+/**
+ * A line priced from the catalogue (docs/domain/reservation-changes.md):
+ * pure, with no database import, so the server and the dashboard's forms
+ * price a line with the same functions. `loadPricingCatalog`
+ * (`pricing-catalog.ts`) reads the rows these functions take.
+ */
+
+/**
+ * One product as the pricing engine sees it: base price, tiers, rates and
+ * seasonal configs already normalized from the database rows, plus the stock
+ * and tax fields checkout needs next to the price.
+ */
+export interface PricingCatalogProduct {
+  timezone?: string;
+  durationRounding?: DurationRoundingMode;
+  promotion?: ProductPromotion | null;
+  id: string;
+  name: string;
+  description: string | null;
+  images: string[];
+  price: number;
+  deposit: number;
+  pricingKind: PricingKind;
+  pricingMode: PricingMode;
+  basePeriodMinutes: number | null;
+  enforceStrictTiers: boolean;
+  stockKind: StockKind;
+  quantity: number;
+  trackUnits: boolean;
+  bookingAttributeAxes: BookingAttributeAxis[] | null;
+  taxSettings: ProductTaxSettings | null;
+  tiers: Array<{ id: string; minDuration: number; discountPercent: number; displayOrder: number }>;
+  rates: Rate[];
+  seasonalPricings: SeasonalPricingConfig[];
+}
+
+export type PricingCatalog = Map<string, PricingCatalogProduct>;
+
+export interface PricingCatalogLineInput {
+  productId: string;
+  quantity: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface PricedCatalogLine {
+  promotion?: AppliedProductPromotion | null;
+  productId: string;
+  quantity: number;
+  pricingKind: PricingKind;
+  /** Billed periods (always 1 for a fixed-price product). */
+  duration: number;
+  /** Effective price per unit for the whole rental (subtotal / quantity). */
+  unitPrice: number;
+  depositPerUnit: number;
+  subtotal: number;
+  originalSubtotal: number;
+  savings: number;
+  totalDeposit: number;
+}
+
+/** The product columns the catalog reads (a subset of the row, so fixtures stay small). */
+export type PricingProductRow = Pick<
+  typeof products.$inferSelect,
+  | "id"
+  | "name"
+  | "description"
+  | "images"
+  | "price"
+  | "deposit"
+  | "pricingKind"
+  | "pricingMode"
+  | "basePeriodMinutes"
+  | "enforceStrictTiers"
+  | "stockKind"
+  | "quantity"
+  | "trackUnits"
+  | "bookingAttributeAxes"
+  | "taxSettings"
+> & { promotion?: ProductPromotion | null };
+export type PricingTierRow = Pick<
+  typeof productPricingTiers.$inferSelect,
+  "id" | "minDuration" | "discountPercent" | "displayOrder" | "period" | "price"
+>;
+export type SeasonalPricingRow = Pick<
+  typeof productSeasonalPricing.$inferSelect,
+  "id" | "productId" | "name" | "startDate" | "endDate" | "price"
+>;
+export type SeasonalPricingTierRow = Pick<
+  typeof productSeasonalPricingTiers.$inferSelect,
+  | "id"
+  | "seasonalPricingId"
+  | "minDuration"
+  | "discountPercent"
+  | "displayOrder"
+  | "period"
+  | "price"
+>;
+
+/** Seasonal rows → engine configs, grouped by product (same mapping as the cart resolver). */
+export const buildSeasonalPricingConfigs = (
+  seasonalRows: SeasonalPricingRow[],
+  tierRows: SeasonalPricingTierRow[],
+): Map<string, SeasonalPricingConfig[]> => {
+  const tiersBySeasonalPricingId = new Map<string, SeasonalPricingTierRow[]>();
+  for (const tier of tierRows) {
+    const tiers = tiersBySeasonalPricingId.get(tier.seasonalPricingId) || [];
+    tiers.push(tier);
+    tiersBySeasonalPricingId.set(tier.seasonalPricingId, tiers);
+  }
+
+  const byProductId = new Map<string, SeasonalPricingConfig[]>();
+  for (const seasonalPricing of seasonalRows) {
+    const tiers = tiersBySeasonalPricingId.get(seasonalPricing.id) || [];
+    const current = byProductId.get(seasonalPricing.productId) || [];
+
+    current.push({
+      id: seasonalPricing.id,
+      name: seasonalPricing.name,
+      startDate: seasonalPricing.startDate,
+      endDate: seasonalPricing.endDate,
+      basePrice: Number(seasonalPricing.price),
+      tiers: tiers.flatMap((tier) =>
+        tier.minDuration !== null && tier.discountPercent !== null
+          ? [
+              {
+                id: tier.id,
+                minDuration: tier.minDuration,
+                discountPercent: Number(tier.discountPercent),
+                displayOrder: tier.displayOrder ?? 0,
+              },
+            ]
+          : [],
+      ),
+      rates: tiers.flatMap((tier) =>
+        tier.period !== null && tier.price !== null
+          ? [
+              {
+                id: tier.id,
+                period: tier.period,
+                price: Number(tier.price),
+                displayOrder: tier.displayOrder ?? 0,
+              },
+            ]
+          : [],
+      ),
+    });
+
+    byProductId.set(seasonalPricing.productId, current);
+  }
+
+  return byProductId;
+};
+
+/** Product row + its tier rows → catalog entry (same normalization as checkout used inline). */
+export const toPricingCatalogProduct = (
+  product: PricingProductRow,
+  tierRows: PricingTierRow[],
+  seasonalPricings: SeasonalPricingConfig[],
+): PricingCatalogProduct => ({
+  id: product.id,
+  name: product.name,
+  description: product.description ?? null,
+  images: product.images ?? [],
+  price: Number(product.price),
+  deposit: Number(product.deposit || 0),
+  pricingKind: product.pricingKind,
+  pricingMode: product.pricingMode,
+  basePeriodMinutes: product.basePeriodMinutes ?? null,
+  enforceStrictTiers: product.enforceStrictTiers ?? false,
+  stockKind: product.stockKind,
+  quantity: product.quantity,
+  trackUnits: product.trackUnits,
+  bookingAttributeAxes: product.bookingAttributeAxes ?? null,
+  taxSettings: product.taxSettings ?? null,
+  promotion: product.promotion ?? null,
+  tiers: tierRows.map((tier) => ({
+    id: tier.id,
+    minDuration: tier.minDuration ?? 1,
+    discountPercent: Number(tier.discountPercent ?? 0),
+    displayOrder: tier.displayOrder || 0,
+  })),
+  rates: tierRows.flatMap((tier, index) =>
+    typeof tier.period === "number" && tier.period > 0 && typeof tier.price === "string"
+      ? [
+          {
+            id: tier.id,
+            period: tier.period,
+            price: Number(tier.price),
+            displayOrder: tier.displayOrder ?? index,
+          },
+        ]
+      : [],
+  ),
+  seasonalPricings,
+});
+
+/**
+ * Price one cart line from the catalog entry, without the product's
+ * promotion. Fixed-price products ignore the duration; everything else goes
+ * through the seasonal-aware engine (which handles legacy tiers, rate-based
+ * and strict tiers). The dashboard's edit prices a line again this way, then
+ * applies the promotion the line recorded, not today's (slice 11).
+ */
+export const priceRegularCatalogLine = (
+  product: PricingCatalogProduct,
+  line: PricingCatalogLineInput,
+): PricedCatalogLine => {
+  const duration = calculateDuration(
+    line.startDate,
+    line.endDate,
+    product.pricingMode,
+    product.timezone,
+  );
+
+  if (product.pricingKind === "fixed") {
+    const fixed = calculateFixedPrice(
+      { basePrice: product.price, deposit: product.deposit, pricingMode: product.pricingMode },
+      line.quantity,
+    );
+    return {
+      productId: product.id,
+      quantity: line.quantity,
+      pricingKind: product.pricingKind,
+      duration: 1,
+      unitPrice: fixed.effectivePricePerUnit,
+      depositPerUnit: product.deposit,
+      subtotal: fixed.subtotal,
+      originalSubtotal: fixed.originalSubtotal,
+      savings: fixed.savings,
+      totalDeposit: fixed.deposit,
+    };
+  }
+
+  const seasonal = calculateSeasonalAwarePrice(
+    {
+      timezone: product.timezone,
+      basePrice: product.price,
+      basePeriodMinutes: product.basePeriodMinutes,
+      deposit: product.deposit,
+      pricingKind: product.pricingKind,
+      pricingMode: product.pricingMode,
+      enforceStrictTiers: product.enforceStrictTiers,
+      durationRounding: product.durationRounding,
+      tiers: product.tiers,
+      rates: product.rates,
+    },
+    product.seasonalPricings,
+    line.startDate,
+    line.endDate,
+    line.quantity,
+  );
+
+  return {
+    productId: product.id,
+    quantity: line.quantity,
+    pricingKind: product.pricingKind,
+    duration,
+    unitPrice: seasonal.subtotal / Math.max(1, line.quantity),
+    depositPerUnit: product.deposit,
+    subtotal: seasonal.subtotal,
+    originalSubtotal: seasonal.originalSubtotal,
+    savings: seasonal.savings,
+    totalDeposit: seasonal.deposit,
+  };
+};
+
+export const priceCatalogLine = (
+  product: PricingCatalogProduct,
+  line: PricingCatalogLineInput,
+  now?: Date,
+): PricedCatalogLine => {
+  const regular = priceRegularCatalogLine(product, line);
+  const discounted = applyProductPromotion(
+    regular.subtotal,
+    product.promotion,
+    product.timezone,
+    now,
+  );
+  if (!discounted.promotion) return regular;
+  return {
+    ...regular,
+    subtotal: discounted.subtotal,
+    unitPrice: discounted.subtotal / Math.max(1, line.quantity),
+    originalSubtotal: discounted.promotion.originalSubtotal,
+    savings: discounted.promotion.discountAmount,
+    promotion: discounted.promotion,
+  };
+};
+
+/**
+ * Elvis: Kundenpreise (0082). Ein Preis je Mietobjekt am Kunden hat Vorrang
+ * (Preis je Periode, ersetzt Staffel und Aktion); sonst wirkt der
+ * Gruppenrabatt in Prozent auf den Zeilenpreis. Dieselbe Funktion rechnet
+ * die Online-Buchung, die Dashboard-Buchung (auch unter der Preis-Sperre) und
+ * das Formular, damit dessen Betrag der des Servers bleibt.
+ */
+export interface CustomerRentalPricing {
+  groupDiscountPercent?: number;
+  productPriceOverrides?: Record<string, string | number>;
+}
+
+export interface AppliedCustomerPricing {
+  source: "individual" | "group";
+  discountPercent: number | null;
+  discountAmount: number;
+  originalUnitPrice: number;
+}
+
+/** The customer's price per period for a product, when one is set (0 is a price). */
+export function customerPeriodPriceFor(
+  customerPricing: CustomerRentalPricing | null | undefined,
+  productId: string,
+): number | null {
+  const raw = customerPricing?.productPriceOverrides?.[productId];
+  if (raw === undefined || raw === null || raw === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/** The group discount in percent, clamped to 0..100. */
+export function customerGroupDiscountPercent(
+  customerPricing: CustomerRentalPricing | null | undefined,
+): number {
+  return Math.min(100, Math.max(0, Number(customerPricing?.groupDiscountPercent) || 0));
+}
+
+/** The customer's pricing as stored on the row (decimal strings, json). */
+export function toCustomerRentalPricing(
+  row:
+    | {
+        groupDiscountPercent?: string | number | null;
+        productPriceOverrides?: Record<string, string | number> | null;
+      }
+    | null
+    | undefined,
+): CustomerRentalPricing | undefined {
+  if (!row) return undefined;
+  return {
+    groupDiscountPercent: Number(row.groupDiscountPercent || 0),
+    productPriceOverrides: row.productPriceOverrides || {},
+  };
+}
+
+export function applyCustomerRentalPricing<
+  T extends {
+    productId: string;
+    quantity: number;
+    duration: number;
+    pricingKind: PricingKind;
+    subtotal: number;
+    originalSubtotal: number;
+    savings: number;
+    unitPrice: number;
+    promotion?: AppliedProductPromotion | null;
+  },
+>(
+  line: T,
+  customerPricing?: CustomerRentalPricing | null,
+): T & { customerPricing?: AppliedCustomerPricing } {
+  if (!customerPricing) return line;
+  const customPeriodPrice = customerPeriodPriceFor(customerPricing, line.productId);
+  if (customPeriodPrice !== null) {
+    const subtotal =
+      customPeriodPrice * (line.pricingKind === "fixed" ? 1 : line.duration) * line.quantity;
+    return {
+      ...line,
+      promotion: null,
+      unitPrice: subtotal / Math.max(1, line.quantity),
+      subtotal,
+      savings: Math.max(0, line.originalSubtotal - subtotal),
+      customerPricing: {
+        source: "individual" as const,
+        discountPercent: null,
+        discountAmount: 0,
+        originalUnitPrice: line.unitPrice,
+      },
+    };
+  }
+
+  const discount = customerGroupDiscountPercent(customerPricing);
+  if (discount <= 0) return line;
+  const subtotal = Math.round(line.subtotal * (1 - discount / 100) * 100) / 100;
+  return {
+    ...line,
+    unitPrice: subtotal / Math.max(1, line.quantity),
+    subtotal,
+    savings: Math.max(0, line.originalSubtotal - subtotal),
+    customerPricing: {
+      source: "group" as const,
+      discountPercent: discount,
+      discountAmount: line.subtotal - subtotal,
+      originalUnitPrice: line.unitPrice,
+    },
+  };
+}

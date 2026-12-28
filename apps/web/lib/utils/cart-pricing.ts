@@ -1,0 +1,254 @@
+import type {
+  AppliedProductPromotion,
+  DurationRoundingMode,
+  PricingKind,
+  PricingMode,
+  ProductPromotion,
+  Rate,
+} from "@louez/types";
+import { applyProductPromotion } from "@louez/utils";
+import {
+  calculateDuration,
+  calculateFixedPrice,
+  calculateRentalPrice,
+  calculateRateBasedPrice,
+  calculateDurationMinutes,
+  calculateSeasonalAwarePrice,
+  type ProductPricing,
+  type PricingSegment,
+  type SeasonalPricingConfig,
+} from "@louez/utils";
+
+/** Pricing tier once the storefront has parsed its decimals. */
+export interface CartPricingTier {
+  id: string;
+  minDuration: number;
+  discountPercent: number;
+  period?: number | null;
+  price?: number | null;
+}
+
+/**
+ * Minimal cart item shape required for price calculation.
+ * Compatible with CartItem from cart-context.
+ */
+export interface CartItemForPricing {
+  timezone?: string;
+  durationRounding?: DurationRoundingMode;
+  promotion?: ProductPromotion | null;
+  price: number;
+  weekendDailyPrice?: number | null;
+  deposit: number;
+  quantity: number;
+  startDate: string;
+  endDate: string;
+  pricingMode: PricingMode;
+  pricingKind?: PricingKind;
+  productPricingMode?: PricingMode | null;
+  basePeriodMinutes?: number | null;
+  enforceStrictTiers?: boolean;
+  pricingTiers?: CartPricingTier[];
+  seasonalPricings?: SeasonalPricingConfig[];
+}
+
+export interface CartItemPriceResult {
+  promotion?: AppliedProductPromotion | null;
+  seasonalSegments?: PricingSegment[];
+  subtotal: number;
+  originalSubtotal: number;
+  savings: number;
+  /** Configured duration discount or product promotion; excludes rate-grid comparisons. */
+  discountPercent: number | null;
+}
+
+/**
+ * Calculate the correct subtotal for a single cart item.
+ *
+ * Handles all pricing modes:
+ * - Seasonal-aware pricing (segments by date range)
+ * - Rate-based products (basePeriodMinutes, linear interpolation)
+ * - Tier-based progressive pricing (minDuration + discountPercent)
+ * - Simple fixed-price (basePrice * duration * quantity)
+ *
+ * This is the single source of truth for per-item pricing.
+ * Used by cart-context, cart-sidebar, checkout-order-summary, reservation-payload
+ * and the storefront display price (util.storefront-product-pricing).
+ */
+function calculateRegularCartItemPrice(
+  item: CartItemForPricing,
+  globalStartDate: string | null,
+  globalEndDate: string | null,
+): CartItemPriceResult {
+  const start = globalStartDate || item.startDate;
+  const end = globalEndDate || item.endDate;
+  const itemPricingMode = item.productPricingMode || item.pricingMode || "day";
+
+  // A special Friday/Saturday day rate is a one-day offer. Multi-day rentals
+  // continue to use the configured weekly/monthly/tier pricing unchanged.
+  if (
+    item.pricingKind !== "fixed" && itemPricingMode === "day" &&
+    typeof item.weekendDailyPrice === "number" && item.weekendDailyPrice >= 0 && start && end &&
+    Math.ceil(calculateDurationMinutes(start, end, item.timezone) / 1440) === 1
+  ) {
+    const weekday = new Intl.DateTimeFormat("en-US", {
+      weekday: "short", timeZone: item.timezone || "Europe/Zurich",
+    }).format(new Date(start));
+    if (weekday === "Fri" || weekday === "Sat") {
+      const subtotal = item.weekendDailyPrice * item.quantity;
+      return { subtotal, originalSubtotal: subtotal, savings: 0, discountPercent: null };
+    }
+  }
+
+  if (item.pricingKind === "fixed") {
+    const result = calculateFixedPrice(
+      {
+        basePrice: item.price,
+        deposit: item.deposit,
+        pricingMode: itemPricingMode,
+      },
+      item.quantity,
+    );
+
+    return {
+      subtotal: result.subtotal,
+      originalSubtotal: result.originalSubtotal,
+      savings: 0,
+      discountPercent: 0,
+    };
+  }
+
+  // Build rates array from pricing tiers (for rate-based products)
+  const rates: Rate[] = (item.pricingTiers || [])
+    .filter(
+      (tier): tier is typeof tier & { price: number; period: number } =>
+        typeof tier.price === "number" &&
+        tier.price >= 0 &&
+        typeof tier.period === "number" &&
+        tier.period > 0,
+    )
+    .map((tier, index) => ({
+      id: tier.id,
+      price: tier.price,
+      period: tier.period,
+      displayOrder: index,
+    }));
+
+  // 1. Seasonal-aware calculation (handles both rate-based and tier-based internally)
+  if (item.seasonalPricings && item.seasonalPricings.length > 0 && start && end) {
+    const result = calculateSeasonalAwarePrice(
+      {
+        timezone: item.timezone,
+        basePrice: item.price,
+        basePeriodMinutes: item.basePeriodMinutes ?? null,
+        deposit: item.deposit,
+        pricingKind: item.pricingKind,
+        pricingMode: itemPricingMode,
+        enforceStrictTiers: item.enforceStrictTiers ?? false,
+        durationRounding: item.durationRounding,
+        tiers: (item.pricingTiers || []).map((t, i) => ({
+          id: t.id,
+          minDuration: t.minDuration,
+          discountPercent: t.discountPercent,
+          displayOrder: i,
+        })),
+        rates,
+      },
+      item.seasonalPricings,
+      start,
+      end,
+      item.quantity,
+    );
+
+    return {
+      seasonalSegments: result.isSeasonal ? result.segments : undefined,
+      subtotal: result.subtotal,
+      originalSubtotal: result.originalSubtotal,
+      savings: result.savings,
+      discountPercent:
+        !(item.basePeriodMinutes && item.basePeriodMinutes > 0) &&
+        result.savings > 0 &&
+        result.originalSubtotal > 0
+          ? Math.round((result.savings / result.originalSubtotal) * 100)
+          : null,
+    };
+  }
+
+  // 2. Rate-based products (basePeriodMinutes > 0)
+  const basePeriodMinutes = item.basePeriodMinutes;
+  if (typeof basePeriodMinutes === "number" && basePeriodMinutes > 0 && start && end) {
+    const durationMinutes = calculateDurationMinutes(start, end, item.timezone);
+
+    const result = calculateRateBasedPrice(
+      {
+        basePrice: item.price,
+        basePeriodMinutes,
+        deposit: item.deposit,
+        rates,
+        enforceStrictTiers: item.enforceStrictTiers ?? false,
+        durationRounding: item.durationRounding,
+      },
+      durationMinutes,
+      item.quantity,
+    );
+
+    return {
+      subtotal: result.subtotal,
+      originalSubtotal: result.originalSubtotal,
+      savings: result.savings,
+      discountPercent: null,
+    };
+  }
+
+  // 3. Tier-based progressive pricing
+  if (item.pricingTiers && item.pricingTiers.length > 0 && start && end) {
+    const duration = calculateDuration(start, end, itemPricingMode, item.timezone);
+    const pricing: ProductPricing = {
+      basePrice: item.price,
+      deposit: item.deposit,
+      pricingKind: item.pricingKind,
+      pricingMode: itemPricingMode,
+      tiers: item.pricingTiers.map((t, i) => ({
+        ...t,
+        displayOrder: i,
+      })),
+    };
+    const result = calculateRentalPrice(pricing, duration, item.quantity);
+
+    return {
+      subtotal: result.subtotal,
+      originalSubtotal: result.originalSubtotal,
+      savings: result.savings,
+      discountPercent: result.discountPercent,
+    };
+  }
+
+  // 4. Simple duration-based fallback
+  const duration = start && end ? calculateDuration(start, end, itemPricingMode, item.timezone) : 1;
+  const subtotal = item.price * item.quantity * duration;
+
+  return {
+    subtotal,
+    originalSubtotal: subtotal,
+    savings: 0,
+    discountPercent: null,
+  };
+}
+
+export function calculateCartItemPrice(
+  item: CartItemForPricing,
+  globalStartDate: string | null,
+  globalEndDate: string | null,
+  now?: Date,
+): CartItemPriceResult {
+  const regular = calculateRegularCartItemPrice(item, globalStartDate, globalEndDate);
+  const discounted = applyProductPromotion(regular.subtotal, item.promotion, item.timezone, now);
+  if (!discounted.promotion) return regular;
+  return {
+    ...regular,
+    subtotal: discounted.subtotal,
+    originalSubtotal: discounted.promotion.originalSubtotal,
+    savings: discounted.promotion.discountAmount,
+    discountPercent: discounted.promotion.percentage,
+    promotion: discounted.promotion,
+  };
+}

@@ -1,0 +1,1175 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1768499051015,
+      "tag": "0000_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1768504119055,
+      "tag": "0001_mean_shockwave",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1768556192420,
+      "tag": "0002_classy_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1768587220786,
+      "tag": "0003_fine_clea",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1768651700907,
+      "tag": "0004_tiny_marauders",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1768656544749,
+      "tag": "0005_rapid_richard_fisk",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1768668527755,
+      "tag": "0006_opposite_sasquatch",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1768684804766,
+      "tag": "0007_amazing_menace",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1768723231496,
+      "tag": "0008_ambitious_owl",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1768725205091,
+      "tag": "0009_sms_credits",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1768731380077,
+      "tag": "0010_dazzling_legion",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1768736509569,
+      "tag": "0011_massive_katie_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1768913745155,
+      "tag": "0012_bored_scarlet_spider",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1768924887540,
+      "tag": "0013_products_display_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1768986279353,
+      "tag": "0014_logo_url_longtext",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1769092598656,
+      "tag": "0015_parched_hairball",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1769505638554,
+      "tag": "0016_typical_sister_grimm",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1769507200531,
+      "tag": "0017_military_thunderbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1769530372872,
+      "tag": "0018_tan_tony_stark",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1769533667073,
+      "tag": "0019_glorious_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1769619100610,
+      "tag": "0020_closed_impossible_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "5",
+      "when": 1769633055013,
+      "tag": "0021_add_delivery_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "5",
+      "when": 1769699188242,
+      "tag": "0022_breezy_shinko_yamashiro",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1769706383906,
+      "tag": "0023_careless_albert_cleary",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1770630729522,
+      "tag": "0024_better_auth_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1770738083460,
+      "tag": "0025_bent_snowbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1770816000000,
+      "tag": "0026_product_unit_combinations",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "5",
+      "when": 1771240623994,
+      "tag": "0027_married_vindicator",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "5",
+      "when": 1771323838903,
+      "tag": "0028_swift_luminals",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "5",
+      "when": 1771323862949,
+      "tag": "0029_glossy_hercules",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "5",
+      "when": 1771338757749,
+      "tag": "0030_overrated_the_initiative",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "5",
+      "when": 1771422934801,
+      "tag": "0031_whole_wraith",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "5",
+      "when": 1772019545405,
+      "tag": "0029_add_promo_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "5",
+      "when": 1772019562787,
+      "tag": "0030_add_return_address_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "5",
+      "when": 1772127063474,
+      "tag": "0031_add_seasonal_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "5",
+      "when": 1773071600000,
+      "tag": "0032_add_payment_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "5",
+      "when": 1773071700000,
+      "tag": "0033_add_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "5",
+      "when": 1773158400000,
+      "tag": "0034_add_ai_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "5",
+      "when": 1773504000000,
+      "tag": "0035_add_delivery_leg_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "5",
+      "when": 1775232000000,
+      "tag": "0036_add_store_locations",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "5",
+      "when": 1781006495531,
+      "tag": "0037_add_admin_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "5",
+      "when": 1781010765413,
+      "tag": "0038_add_admin_digest_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1778630400000,
+      "tag": "0039_add_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "5",
+      "when": 1779893253000,
+      "tag": "0040_add_tulip_integration_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "5",
+      "when": 1780040265000,
+      "tag": "0041_backfill_legacy_tulip_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "5",
+      "when": 1781512852482,
+      "tag": "0042_supreme_scarlet_witch",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "5",
+      "when": 1781624493486,
+      "tag": "0043_payg_platform_fee",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "5",
+      "when": 1781780450477,
+      "tag": "0044_hard_norman_osborn",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "5",
+      "when": 1782216238416,
+      "tag": "0045_harsh_warpath",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "5",
+      "when": 1782292849567,
+      "tag": "0046_secret_vanisher",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "5",
+      "when": 1782466339047,
+      "tag": "0047_add_quote_activity_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "5",
+      "when": 1782998212193,
+      "tag": "0048_breezy_radioactive_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "5",
+      "when": 1783095320546,
+      "tag": "0049_nostalgic_domino",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "5",
+      "when": 1783608328688,
+      "tag": "0050_add_user_profile_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "5",
+      "when": 1783725000648,
+      "tag": "0050_curvy_lorna_dane",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "5",
+      "when": 1784207037151,
+      "tag": "0051_abnormal_wind_dancer",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "5",
+      "when": 1784634618125,
+      "tag": "0051_majestic_talisman",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "5",
+      "when": 1784707074722,
+      "tag": "0052_ai_phone_receptionist",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "5",
+      "when": 1784723046733,
+      "tag": "0053_ai_phone_call_recording",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "5",
+      "when": 1784799638250,
+      "tag": "0054_colossal_ultimates",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "5",
+      "when": 1784815072372,
+      "tag": "0055_opposite_slayback",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "5",
+      "when": 1785153306869,
+      "tag": "0056_puzzling_network",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "5",
+      "when": 1785229921606,
+      "tag": "0057_faithful_vin_gonzales",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "5",
+      "when": 1785331125940,
+      "tag": "0058_goofy_wonder_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "5",
+      "when": 1785395875984,
+      "tag": "0059_romantic_bastion",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "5",
+      "when": 1785508752344,
+      "tag": "0060_majestic_genesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "5",
+      "when": 1785516770584,
+      "tag": "0061_new_shotgun",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "5",
+      "when": 1787240250204,
+      "tag": "0062_fresh_bloodstorm",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "5",
+      "when": 1787324381503,
+      "tag": "0063_mature_colleen_wing",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "5",
+      "when": 1787588587623,
+      "tag": "0064_short_taskmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "5",
+      "when": 1787729448270,
+      "tag": "0065_cooing_moonstone",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "5",
+      "when": 1787761796705,
+      "tag": "0066_typical_wrecking_crew",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "5",
+      "when": 1787824488553,
+      "tag": "0067_eager_starbolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "5",
+      "when": 1787907940724,
+      "tag": "0068_easy_ogun",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "5",
+      "when": 1787917243405,
+      "tag": "0069_careful_enchantress",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "5",
+      "when": 1788502866350,
+      "tag": "0070_wet_sleepwalker",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "5",
+      "when": 1788809804934,
+      "tag": "0071_huge_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "5",
+      "when": 1788899054137,
+      "tag": "0072_kind_krista_starr",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "5",
+      "when": 1788967629981,
+      "tag": "0073_reservation_billing_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "5",
+      "when": 1789206052566,
+      "tag": "0074_cute_wendell_vaughn",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "5",
+      "when": 1789369647923,
+      "tag": "0075_product_category_slugs",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "5",
+      "when": 1789372215449,
+      "tag": "0076_store_favicon_tagline",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "5",
+      "when": 1789380712502,
+      "tag": "0077_store_tagline_text",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "5",
+      "when": 1790698388523,
+      "tag": "0078_auth_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "5",
+      "when": 1792247919224,
+      "tag": "0079_passkeys",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "5",
+      "when": 1792254366352,
+      "tag": "0080_gpt_live_voice",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "5",
+      "when": 1792578147926,
+      "tag": "0081_pricing_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "5",
+      "when": 1792855731789,
+      "tag": "0082_reservation_billable_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "5",
+      "when": 1792855753946,
+      "tag": "0083_backfill_reservation_billable_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "5",
+      "when": 1792870415571,
+      "tag": "0084_reservation_status_quote_declined",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "5",
+      "when": 1792917772903,
+      "tag": "0085_billing_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "5",
+      "when": 1793691045325,
+      "tag": "0086_dismissed_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "5",
+      "when": 1793804550994,
+      "tag": "0087_customer_profiles_custom_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "5",
+      "when": 1793804712396,
+      "tag": "0088_customer_fields_online",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "5",
+      "when": 1793804859850,
+      "tag": "0089_customer_field_width",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "5",
+      "when": 1793979483911,
+      "tag": "0090_reservation_contract_validated_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "5",
+      "when": 1794003416067,
+      "tag": "0091_reservation_contract_signatures",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "5",
+      "when": 1794049786011,
+      "tag": "0092_agent_api_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "5",
+      "when": 1794061851684,
+      "tag": "0093_agent_oauth",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "5",
+      "when": 1794132644210,
+      "tag": "0094_api_effects",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "5",
+      "when": 1794177285323,
+      "tag": "0095_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "5",
+      "when": 1794213163843,
+      "tag": "0096_api_handoffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "5",
+      "when": 1794222011930,
+      "tag": "0097_api_operation_setup_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "5",
+      "when": 1794252718107,
+      "tag": "0098_api_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "5",
+      "when": 1794261876415,
+      "tag": "0099_api_handoffs_subject",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "5",
+      "when": 1794503759573,
+      "tag": "0100_deposit_hold_release_and_attempt",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "5",
+      "when": 1794602259227,
+      "tag": "0101_api_handoffs_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "5",
+      "when": 1794610533532,
+      "tag": "0102_api_handoffs_decision",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "5",
+      "when": 1794617888830,
+      "tag": "0103_api_handoffs_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "5",
+      "when": 1794628852450,
+      "tag": "0104_api_approval_consumption",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "5",
+      "when": 1794680760426,
+      "tag": "0105_payment_session_settled",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "5",
+      "when": 1794776877847,
+      "tag": "0106_payment_refund_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "5",
+      "when": 1794815430675,
+      "tag": "0107_reservation_pricing_facts",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "5",
+      "when": 1794821967812,
+      "tag": "0108_deposit_out_of_total",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "5",
+      "when": 1794850441218,
+      "tag": "0109_refund_operation_pending",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "5",
+      "when": 1794904545333,
+      "tag": "0110_lifecycle_analytics",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "5",
+      "when": 1794919412917,
+      "tag": "0111_reservation_sales_channel",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "5",
+      "when": 1794925700579,
+      "tag": "0112_plan_offer",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "5",
+      "when": 1794929154749,
+      "tag": "0113_test_reservations",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "5",
+      "when": 1795013162719,
+      "tag": "0114_store_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "5",
+      "when": 1795021327540,
+      "tag": "0115_google_ads_conversions",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "5",
+      "when": 1795031744621,
+      "tag": "0116_ai_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "5",
+      "when": 1795429263349,
+      "tag": "0117_demo_stores",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "5",
+      "when": 1795619665348,
+      "tag": "0118_partner_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "5",
+      "when": 1796142654853,
+      "tag": "0119_store_search_indexing",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "5",
+      "when": 1796201327158,
+      "tag": "0120_user_must_change_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "5",
+      "when": 1796590413130,
+      "tag": "0121_product_delivery_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "5",
+      "when": 1796745426912,
+      "tag": "0122_store_stripe_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "5",
+      "when": 1796762258014,
+      "tag": "0123_stripe_migration_banner",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "5",
+      "when": 1796811408379,
+      "tag": "0124_reservation_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "5",
+      "when": 1796813388245,
+      "tag": "0125_partial_returns",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "5",
+      "when": 1796905091539,
+      "tag": "0126_reservation_preparation",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "5",
+      "when": 1796910495261,
+      "tag": "0127_deposit_return_deadline",
+      "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "5",
+      "when": 1797238578086,
+      "tag": "0128_documents_reservation_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "5",
+      "when": 1797452822803,
+      "tag": "0129_reservation_item_tulip_insured",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "5",
+      "when": 1797760595123,
+      "tag": "0130_store_extra_features",
+      "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "5",
+      "when": 1797760595124,
+      "tag": "0131_customer_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "5",
+      "when": 1797760595125,
+      "tag": "0132_customer_deposit_and_return_ack",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "5",
+      "when": 1797760595126,
+      "tag": "0133_reservation_mileage",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "5",
+      "when": 1797760595127,
+      "tag": "0134_chf_currency_defaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "5",
+      "when": 1797760595128,
+      "tag": "0134a_elvis_fresh_db_team_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "5",
+      "when": 1797760595129,
+      "tag": "0135_team_admin_menu_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "5",
+      "when": 1797760595130,
+      "tag": "0136_quick_rental_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "5",
+      "when": 1797760595131,
+      "tag": "0137_customer_intake_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "5",
+      "when": 1797760595132,
+      "tag": "0138_category_only_rental_intakes",
+      "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "5",
+      "when": 1797760595133,
+      "tag": "0139_elvis_admin_owner_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "5",
+      "when": 1797760595134,
+      "tag": "0140_link_intake_to_reservation",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "5",
+      "when": 1797760595135,
+      "tag": "0141_weekend_daily_price",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "5",
+      "when": 1797760595136,
+      "tag": "0142_unknown_customer_rental_intakes",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "5",
+      "when": 1797760595137,
+      "tag": "0143_driver_license_deferred",
+      "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "5",
+      "when": 1797760595138,
+      "tag": "0144_twint_payment_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "5",
+      "when": 1797760595139,
+      "tag": "0145_customer_rental_self_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "5",
+      "when": 1797760595140,
+      "tag": "0146_self_service_payment_and_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "5",
+      "when": 1797760595141,
+      "tag": "0147_self_service_locations",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "5",
+      "when": 1797760595142,
+      "tag": "0148_excavator_operating_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "5",
+      "when": 1797760595143,
+      "tag": "0149_paj_vehicle_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "5",
+      "when": 1797760595144,
+      "tag": "0150_scope_customer_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "5",
+      "when": 1797760595145,
+      "tag": "0151_customer_regular_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "5",
+      "when": 1797760595146,
+      "tag": "0152_store_submitted_rental_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "5",
+      "when": 1797760595147,
+      "tag": "0153_hash_and_expire_customer_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "5",
+      "when": 1797760595148,
+      "tag": "0154_cash_rent_and_quote_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "5",
+      "when": 1797760595149,
+      "tag": "0155_marketplace_license_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "5",
+      "when": 1797760595150,
+      "tag": "0156_quote_expiry",
+      "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "5",
+      "when": 1797760595151,
+      "tag": "0157_reservation_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "5",
+      "when": 1797760595152,
+      "tag": "0158_elvis_enum_union",
+      "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "5",
+      "when": 1797760595153,
+      "tag": "0159_self_service_mileage",
+      "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "5",
+      "when": 1797760595154,
+      "tag": "0160_elvis_v2_signatures",
+      "breakpoints": true
+    }
+  ]
+}

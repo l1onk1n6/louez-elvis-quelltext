@@ -1,0 +1,1 @@
+TWINT payments now read **TWINT** in the statistics, the customer account, contracts and invoices, where a raw placeholder or a lowercase "twint" appeared before. The reservation list can also be filtered by TWINT.

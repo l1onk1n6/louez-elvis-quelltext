@@ -1,0 +1,1 @@
+From a booking's **email window** you can now resend the **reservation confirmation** and the **payment confirmation** in one click. The email goes to the customer's current address and is recorded in the booking history.

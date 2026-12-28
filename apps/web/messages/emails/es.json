@@ -1,0 +1,468 @@
+{
+  "testReservation": {
+    "subjectPrefix": "[Prueba] ",
+    "banner": "Esta es una reserva de prueba: no se ha cobrado nada."
+  },
+  "status": {
+    "pending": "Pendiente",
+    "confirmed": "Confirmada",
+    "ongoing": "En curso",
+    "completed": "Completada",
+    "cancelled": "Cancelada",
+    "rejected": "Rechazada",
+    "quote": "Presupuesto",
+    "paid": "Pagada",
+    "paymentDue": "Pago pendiente",
+    "paymentFailed": "Pago fallido"
+  },
+  "common": {
+    "quantity": "Cantidad: {quantity}",
+    "legs": {
+      "pickup": "Recogida",
+      "delivery": "Entrega",
+      "return": "Devolución",
+      "collection": "Retirada",
+      "start": "Inicio",
+      "end": "Fin"
+    },
+    "greeting": "Hola {name},",
+    "regards": "Saludos cordiales,",
+    "team": "El equipo de {storeName}",
+    "viewReservation": "Ver mi reserva",
+    "contactUs": "Contáctenos",
+    "reservationNumber": "Reserva #{number}",
+    "address": "Dirección",
+    "pickupAddress": "Dirección de recogida",
+    "returnAddress": "Dirección de devolución",
+    "pickupAndReturnAddress": "Dirección de recogida y devolución",
+    "deliveryAddress": "Dirección de entrega",
+    "collectionAddress": "Dirección de retirada",
+    "deliveryAndCollectionAddress": "Dirección de entrega y retirada",
+    "subtotal": "Subtotal",
+    "subtotalExclTax": "Subtotal sin IVA",
+    "taxAmount": "IVA ({rate}%)",
+    "taxAmountNoRate": "IVA",
+    "subtotalInclTax": "Subtotal con IVA",
+    "discount": "Descuento",
+    "deliveryFee": "Gastos de envío",
+    "totalExclTax": "Total sin IVA",
+    "includedExclTax": "de los cuales sin IVA",
+    "includedTax": "de los cuales IVA ({rate}%)",
+    "includedTaxNoRate": "de los cuales IVA",
+    "deposit": "Depósito",
+    "total": "Total",
+    "totalToPay": "Total a pagar",
+    "question": "¿Preguntas? Contáctenos:",
+    "timezone": "Zona horaria: {timezone}",
+    "seeYouSoon": "Hasta pronto,\n{storeName}"
+  },
+  "payAsYouGoInvoice": {
+    "usageLine": "Alquileres {billingMonth} — {count, plural, one {# alquiler} other {# alquileres}}",
+    "marketplaceLine": "Reservas reeent {billingMonth} — {count, plural, one {# reserva} other {# reservas}}"
+  },
+  "verificationCode": {
+    "subject": "Su código de acceso: {code}",
+    "title": "Código de acceso",
+    "body": "Aquí está su código de acceso para acceder a su cuenta en {storeName}:",
+    "expiry": "Este código expira en 10 minutos. Si no solicitó este código, puede ignorar este correo."
+  },
+  "confirmReservation": {
+    "subject": "Su reserva #{number} está confirmada",
+    "title": "¡Reserva confirmada!",
+    "body": "Su reserva #{number} está confirmada. Aquí está el resumen:",
+    "contractSignature": "Su contrato de alquiler está listo. Fírmelo en línea antes de recoger el material.",
+    "signContract": "Firmar el contrato"
+  },
+  "requestReceived": {
+    "subject": "Solicitud de reserva #{number} recibida",
+    "title": "Solicitud recibida",
+    "body": "Hemos recibido su solicitud de reserva.",
+    "review": "Nuestro equipo está revisando su solicitud y le responderemos pronto.",
+    "confirmation": "Recibirá un correo de confirmación una vez que su reserva sea validada.",
+    "seeYouSoon": "Hasta pronto,"
+  },
+  "requestAccepted": {
+    "subject": "¡Su solicitud #{number} ha sido aceptada!",
+    "title": "¡Solicitud aceptada!",
+    "body": "¡Buenas noticias! Su solicitud de reserva #{number} ha sido aceptada.",
+    "proceedPayment": "Proceder al pago",
+    "legalAcceptance": "La validación de su reserva implica la aceptación del contrato de alquiler y de los términos y condiciones.",
+    "contractAvailable": "Consulte el contrato de alquiler asociado a su reserva.",
+    "viewContract": "Consultar el contrato",
+    "viewTerms": "Consultar los términos y condiciones"
+  },
+  "requestRejected": {
+    "subject": "Solicitud de reserva #{number}",
+    "title": "Solicitud no aceptada",
+    "body": "Lo sentimos, su solicitud de reserva #{number} no pudo ser aceptada.",
+    "contactForAlternative": "Por favor contáctenos para más información o para encontrar una alternativa que pueda convenirle."
+  },
+  "quoteSent": {
+    "subject": "Presupuesto #{number}",
+    "title": "Ha recibido un presupuesto",
+    "body": "{store} le ha enviado un presupuesto para la reserva #{number}.",
+    "viewQuote": "Ver presupuesto",
+    "expiry": "Puede aceptar o rechazar este presupuesto desde su cuenta."
+  },
+  "reminderPickup": {
+    "subject": "Recordatorio: ¡su alquiler comienza mañana!",
+    "title": "¡Su alquiler comienza mañana!",
+    "body": "Este es un recordatorio para su reserva #{number}.",
+    "scheduledPickup": "Recogida programada",
+    "dontForget": "No olvide:",
+    "bringId": "Una identificación válida",
+    "bringConfirmation": "Su confirmación de reserva",
+    "seeTomorrow": "¡Hasta mañana!",
+    "contractSignature": "Su contrato de alquiler aún no está firmado. Fírmelo en línea antes de recoger el material.",
+    "signContract": "Firmar el contrato"
+  },
+  "reminderReturn": {
+    "subject": "Recordatorio: devolución de equipo el {date}",
+    "title": "Recuerde devolver su equipo",
+    "body": "Este es un recordatorio para su reserva #{number}. La devolución del equipo está programada para el {date}.",
+    "scheduledReturn": "Devolución programada",
+    "returnInfo": "Por favor devuelva el equipo en buenas condiciones. El depósito será devuelto después de la verificación.",
+    "thanks": "¡Gracias por su confianza!"
+  },
+  "reminderPickupAdmin": {
+    "subject": "Próxima recogida: reserva #{number}",
+    "title": "Próxima recogida de equipo",
+    "body": "Se acerca una recogida para la reserva #{number}. Aquí están los detalles para que pueda preparar el equipo.",
+    "scheduledPickup": "Recogida programada",
+    "customer": "Cliente:",
+    "email": "Correo:",
+    "phone": "Teléfono:",
+    "amount": "Monto:",
+    "viewReservation": "Ver reserva",
+    "connectToManage": "Inicie sesión en su panel para gestionar esta reserva."
+  },
+  "reminderReturnAdmin": {
+    "subject": "Próxima devolución: reserva #{number}",
+    "title": "Próxima devolución de equipo",
+    "body": "Se acerca una devolución para la reserva #{number}. Aquí están los detalles para que pueda preparar la recepción del equipo.",
+    "scheduledReturn": "Devolución programada",
+    "customer": "Cliente:",
+    "email": "Correo:",
+    "phone": "Teléfono:",
+    "amount": "Monto:",
+    "viewReservation": "Ver reserva",
+    "connectToManage": "Inicie sesión en su panel para gestionar esta reserva."
+  },
+  "reminderDigestAdmin": {
+    "subject": "Su agenda para el {date}",
+    "title": "Agenda de hoy",
+    "body": "Esto es lo que ocurre hoy en {storeName}.",
+    "pickupsTitle": "Recogidas ({count})",
+    "returnsTitle": "Devoluciones ({count})",
+    "viewCalendar": "Ver calendario",
+    "connectToManage": "Inicie sesión en su panel para gestionar su jornada."
+  },
+  "thankYouReview": {
+    "subject": "¡Gracias por su alquiler!",
+    "title": "¡Gracias por su confianza!",
+    "body": "Esperamos que su alquiler haya ido bien. Su reseña nos ayuda a mejorar y ayuda a otros clientes a tomar su decisión.",
+    "cta": "Dejar una reseña",
+    "disclaimer": "¡Solo toma un minuto y sería de gran ayuda!",
+    "smsThankYou": "¡Gracias por su alquiler!",
+    "smsReview": "Su opinión cuenta:"
+  },
+  "newRequestLandlord": {
+    "subject": "Nueva solicitud de reserva #{number}",
+    "title": "Nueva solicitud de reserva",
+    "body": "Ha recibido una nueva solicitud en {storeName}.",
+    "customer": "Cliente:",
+    "email": "Correo:",
+    "period": "Periodo:",
+    "amount": "Monto:",
+    "notes": "Mensaje del cliente",
+    "viewRequest": "Ver solicitud",
+    "connectToManage": "Inicie sesión en su panel para aceptar o rechazar esta solicitud."
+  },
+  "paymentAdmin": {
+    "customer": "Cliente",
+    "email": "Correo electrónico",
+    "period": "Periodo",
+    "total": "Total de la reserva",
+    "viewReservation": "Ver reserva",
+    "connectToManage": "Inicie sesión en su panel para gestionar esta reserva.",
+    "received": {
+      "subject": "Pago recibido para la reserva #{number}",
+      "title": "Pago recibido",
+      "body": "Un cliente ha pagado la reserva #{number} en {storeName}.",
+      "amount": "Importe pagado"
+    },
+    "failed": {
+      "subject": "Pago fallido para la reserva #{number}",
+      "title": "Pago fallido",
+      "body": "Un pago de la reserva #{number} en {storeName} no se ha completado.",
+      "amount": "Importe"
+    },
+    "disputed": {
+      "subject": "Pago impugnado de la reserva #{number}",
+      "title": "Pago impugnado",
+      "body": "El cliente ha impugnado ante su banco un pago de la reserva #{number} en {storeName}. Responda a la disputa desde su panel de Stripe antes de la fecha límite que indica.",
+      "amount": "Importe impugnado"
+    }
+  },
+  "statusChangeAdmin": {
+    "customer": "Cliente",
+    "email": "Correo electrónico",
+    "period": "Periodo",
+    "total": "Total de la reserva",
+    "viewReservation": "Ver reserva",
+    "connectToManage": "Inicie sesión en su panel para gestionar esta reserva.",
+    "confirmed": {
+      "subject": "Reserva #{number} confirmada por el cliente",
+      "title": "Confirmada por el cliente",
+      "body": "El cliente ha confirmado la reserva #{number} en {storeName}."
+    },
+    "cancelled": {
+      "subject": "Solicitud #{number} cancelada por el cliente",
+      "title": "Cancelada por el cliente",
+      "body": "El cliente ha cancelado la reserva #{number} en {storeName}."
+    },
+    "quote_declined": {
+      "subject": "Presupuesto #{number} rechazado por el cliente",
+      "title": "Presupuesto rechazado por el cliente",
+      "body": "El cliente ha rechazado el presupuesto #{number} en {storeName}."
+    }
+  },
+  "supplierInvoiceReceived": {
+    "subject": "Nueva factura de proveedor",
+    "title": "Nueva factura de proveedor",
+    "body": "Se ha recibido una nueva factura de proveedor para {storeName}.",
+    "seller": "Proveedor:",
+    "number": "Número:",
+    "total": "Total con IVA:",
+    "cta": "Ver las facturas de proveedores",
+    "footer": "Puede revisar y gestionar esta factura desde su panel de control."
+  },
+  "contactMessage": {
+    "subject": "Nuevo mensaje de {name} — {store}",
+    "title": "Nuevo mensaje desde tu tienda",
+    "body": "Un visitante te ha escrito desde la página de contacto de {storeName}.",
+    "name": "Nombre:",
+    "email": "Email:",
+    "phone": "Teléfono:",
+    "message": "Mensaje:",
+    "reply": "Responder",
+    "footer": "Responde directamente a este email: tu respuesta irá a la dirección del visitante."
+  },
+  "phoneCallbackLandlord": {
+    "subject": "Un cliente al que llamar — {store}",
+    "title": "Un cliente al que llamar",
+    "body": "Tu asistente de voz no pudo completar una solicitud en {storeName} y te transmite este mensaje.",
+    "phone": "Número para devolver la llamada:",
+    "message": "Mensaje:",
+    "listen": "Abrir la llamada",
+    "footer": "Abre la conversación para leer el intercambio y volver a escuchar la grabación de la llamada."
+  },
+  "voiceNumberBilling": {
+    "numberLabel": "Número:",
+    "rentalLabel": "Alquiler mensual:",
+    "rentalValue": "{credits} créditos de IA / mes",
+    "deadlineLabel": "Fecha límite:",
+    "ctaRecharge": "Recargar mis créditos",
+    "ctaOpen": "Abrir mi Asistente IA",
+    "footer": "El alquiler del número se paga automáticamente con créditos de IA cada mes.",
+    "warning": {
+      "subject": "Recarga pendiente — renovación del número {number}",
+      "title": "Tu saldo no cubre la próxima renovación",
+      "body": "El número {number} de {storeName} se renovará el {date} por {credits} créditos de IA, pero tu saldo actual no es suficiente. Recarga antes de esa fecha para conservar tu número."
+    },
+    "failed": {
+      "subject": "Acción requerida — el número {number} podría ser desvinculado",
+      "title": "Renovación fallida",
+      "body": "La renovación del número {number} ({credits} créditos de IA) no pudo completarse: saldo insuficiente. Recarga antes del {date}; de lo contrario, el número será desvinculado automáticamente. Reintentamos el cobro cada día en cuanto recargues."
+    },
+    "released": {
+      "subject": "El número {number} ha sido desvinculado",
+      "title": "Número desvinculado",
+      "body": "El número {number} de {storeName} ha sido desvinculado y ya no está activo. Puedes elegir un nuevo número en cualquier momento desde tu Asistente IA."
+    }
+  },
+  "balanceLimit": {
+    "balanceLabel": "Saldo pendiente:",
+    "limitLabel": "Límite:",
+    "cta": "Añadir una tarjeta",
+    "footer": "Cuando haya una tarjeta registrada, Louez cargará en ella tus extractos, sin que tengas que hacer nada.",
+    "near": {
+      "subject": "{storeName}: tu saldo pendiente se acerca a su límite",
+      "title": "Tu saldo pendiente se acerca a su límite",
+      "body": "Lo que {storeName} debe a Louez y aún no ha pagado se acerca a su límite. Cuando lo alcance, tu tienda dejará de aceptar nuevas reservas. Añade una tarjeta de facturación para que tus extractos se paguen solos."
+    },
+    "reached": {
+      "subject": "{storeName}: las nuevas reservas están en pausa",
+      "title": "Tu saldo pendiente ha alcanzado su límite",
+      "body": "Lo que {storeName} debe a Louez y aún no ha pagado ha alcanzado su límite, así que tu tienda no acepta nuevas reservas por ahora. Añade una tarjeta de facturación para volver a aceptar reservas."
+    }
+  },
+  "teamInvitation": {
+    "subject": "{inviterName} le invita a unirse a {storeName}",
+    "title": "Invitación al equipo",
+    "greeting": "Hola,",
+    "body": "{inviterName} le invita a unirse al equipo de {storeName}.",
+    "accessDescription": "Al aceptar esta invitación, tendrá acceso al panel de la tienda para gestionar reservas, productos y clientes.",
+    "acceptButton": "Aceptar invitación",
+    "expiry": "Esta invitación expira en 7 días. Si no solicitó unirse a este equipo, puede ignorar este correo."
+  },
+  "baseLayout": {
+    "sentBy": "Este correo fue enviado por {storeName}",
+    "ignoreIfNotYou": "Si usted no inició esta acción, por favor ignore este correo.",
+    "poweredBy": "Impulsado por"
+  },
+  "instantAccess": {
+    "subject": "Acceda a su reserva #{number}",
+    "title": "Acceda a su reserva",
+    "body": "Haga clic para acceder a su reserva #{number}.",
+    "paymentPending": "El pago de esta reserva está pendiente.",
+    "viewAndPay": "Ver y pagar",
+    "linkValid": "Este enlace es válido por 30 días."
+  },
+  "reservationCancelled": {
+    "subject": "Reserva #{number} cancelada",
+    "title": "Reserva cancelada",
+    "body": "Su reserva #{number} ha sido cancelada.",
+    "itemsLabel": "Artículos",
+    "contactForQuestions": "Si tiene alguna pregunta, no dude en contactarnos.",
+    "browseEquipment": "Ver nuestro catálogo",
+    "thankYou": "Gracias por su comprensión."
+  },
+  "partialReturn": {
+    "subject": "Devolución registrada: reserva #{number} — {storeName}",
+    "title": "Devolución registrada",
+    "body": "Hemos registrado la devolución de una parte del material de su reserva #{number}. Este es el estado actual.",
+    "returnedNowLabel": "Devuelto ahora",
+    "returnedAtLabel": "Devuelto el",
+    "stillOutLabel": "Todavía en alquiler",
+    "dueBackLabel": "A devolver antes del",
+    "nothingStillOut": "Ya se ha devuelto todo el material.",
+    "priceUnchanged": "El importe de su alquiler no cambia.",
+    "depositHeld": "Su fianza se mantiene hasta la devolución de todo el material.",
+    "contactForQuestions": "Si tiene alguna pregunta, no dude en contactarnos."
+  },
+  "reservationCompleted": {
+    "subject": "Reserva #{number} completada",
+    "title": "¡Alquiler completado!",
+    "body": "Su reserva #{number} ha sido completada.",
+    "depositReturned": "Su depósito de {amount} será reembolsado.",
+    "depositPending": "Su depósito de {amount} será verificado y reembolsado en breve.",
+    "thankYouMessage": "¡Gracias por elegir nuestros servicios!",
+    "rentAgain": "Alquilar de nuevo",
+    "seeYouSoon": "¡Hasta pronto!"
+  },
+  "paymentConfirmation": {
+    "subject": "Pago confirmado - Reserva #{number}",
+    "title": "¡Pago recibido!",
+    "body": "Hemos recibido su pago para la reserva #{number}.",
+    "amount": "Importe",
+    "date": "Fecha",
+    "method": "Método",
+    "confirmation": "Su pago ha sido procesado correctamente.",
+    "keepEmail": "Guarde este correo como comprobante de pago.",
+    "contractSignature": "Su contrato va adjunto y está listo para firmarse en línea.",
+    "signContract": "Firmar el contrato"
+  },
+  "paymentFailed": {
+    "subject": "Pago fallido - Reserva #{number}",
+    "title": "Pago fallido",
+    "body": "El pago de {amount} para su reserva #{number} no pudo ser procesado.",
+    "whatToDo": "¿Qué hacer?",
+    "tip1": "Verifique que su tarjeta es válida y tiene fondos suficientes",
+    "tip2": "Intente con otra tarjeta",
+    "tip3": "Contacte a su banco si el problema persiste",
+    "retryPayment": "Reintentar pago",
+    "contactSupport": "¿Necesita ayuda? Contáctenos."
+  },
+  "paymentRequest": {
+    "subject": "Solicitud de pago para reserva #{number}",
+    "title": "Solicitud de pago",
+    "body": "{storeName} solicita un pago de {amount} para su reserva #{number}.",
+    "paymentDetails": "Detalles del pago",
+    "description": "Descripción",
+    "amountDue": "Monto a pagar",
+    "payNow": "Pagar {amount}",
+    "linkFallback": "O copie este enlace en su navegador:",
+    "securePayment": "Este pago está asegurado por Stripe. Su información de pago nunca se comparte con el arrendador.",
+    "manualBody": "Nos ponemos en contacto con usted sobre el pago de su reserva #{number}.",
+    "payPromptly": "Le agradecemos que realice el pago lo antes posible."
+  },
+  "depositAuthorizationRequest": {
+    "subject": "Autorización de depósito para reserva #{number}",
+    "title": "Autorización de depósito requerida",
+    "body": "{storeName} solicita una autorización de depósito de {amount} para su reserva #{number}.",
+    "howItWorks": "Cómo funciona",
+    "step1": "Autoriza el monto del depósito en su tarjeta",
+    "step2": "El monto se retiene temporalmente (no se cobra)",
+    "step3": "Al final del alquiler, la autorización se libera automáticamente",
+    "step4": "En caso de daños, se puede cobrar parte o todo",
+    "authorizeNow": "Autorizar depósito",
+    "linkFallback": "O copie este enlace en su navegador:",
+    "securePayment": "Esta autorización está asegurada por Stripe. El monto no se cobrará inmediatamente."
+  },
+  "rewardUnlocked": {
+    "subject": "Has ganado reservas gratis 🎉",
+    "title": "¡Tu recomendación dio sus frutos!",
+    "greeting": "Hola,",
+    "body": "{referredStoreName} acaba de realizar su primera venta online. Ganas {freeReservations} reservas gratis, por un valor de ≈ {rewardValue}.",
+    "cta": "Ver mis recompensas",
+    "footer": "Gracias por recomendarnos.",
+    "subjectCredit": "Has ganado un crédito 🎉",
+    "bodyCredit": "{referredStoreName} acaba de realizar su primera venta online. Ganas un crédito de {rewardValue} en tu próxima factura."
+  },
+  "contract": {
+    "subject": "Su contrato de alquiler #{number}",
+    "title": "Su contrato de alquiler",
+    "body": "Aquí tiene el contrato de alquiler de su reserva #{number}.",
+    "downloadContract": "Descargar el contrato",
+    "signBody": "Aquí tiene el contrato de alquiler de su reserva #{number}. Léalo y fírmelo en línea antes de recoger el material.",
+    "signContract": "Firmar el contrato"
+  },
+  "customMessage": {
+    "subject": "Sobre su reserva #{number}"
+  },
+  "planOffer": {
+    "subjectCurrent": "{storeName}: la suscripción {plan} te saldría más barata este mes",
+    "subjectPrevious": "{storeName}: la suscripción {plan} te habría salido más barata el mes pasado",
+    "title": "Con {plan} habrías ahorrado {savings}",
+    "bodyCurrentCommission": "Este mes, {storeName} ya ha pagado {paid} de comisión a Louez. Con la suscripción {plan} no pagas comisión por tus alquileres.",
+    "bodyPreviousCommission": "El mes pasado, {storeName} pagó {paid} de comisión a Louez. Con la suscripción {plan} no pagas comisión por tus alquileres.",
+    "bodyCurrentFees": "Este mes, {storeName} ya ha pagado {paid} en tarifas por reserva a Louez. Con la suscripción {plan} no pagas tarifa por reserva.",
+    "bodyPreviousFees": "El mes pasado, {storeName} pagó {paid} en tarifas por reserva a Louez. Con la suscripción {plan} no pagas tarifa por reserva.",
+    "monthLabel": "Mes:",
+    "paidLabel": "Pagado a Louez:",
+    "planLabel": "Suscripción {plan}:",
+    "planPrice": "{price} sin IVA al mes",
+    "planPriceWithVat": "{price} sin IVA al mes ({priceWithVat} con IVA)",
+    "savingsLabel": "Ahorro:",
+    "cta": "Ver la oferta",
+    "footer": "Suscripción mensual, sin permanencia, cancela cuando quieras. Las comisiones de Stripe y del marketplace reeent siguen aplicándose."
+  },
+  "partnerNotification": {
+    "greeting": "Hola, {partner}:",
+    "cta": "Ver mi espacio de socio",
+    "footer": "Recibe este correo porque {store} le ha añadido como socio. Elija qué correos recibe desde su espacio de socio.",
+    "booking": {
+      "subject": "Nueva reserva gracias a usted en {store}",
+      "title": "Una nueva reserva gracias a usted",
+      "body": "Un cliente ha reservado en {store} gracias a usted. Su comisión prevista: {amount}, que se deberá cuando termine el alquiler, el {endDate}."
+    },
+    "payout": {
+      "subject": "{store} le ha pagado {amount}",
+      "title": "Pago recibido",
+      "body": "{store} ha registrado que le ha pagado {amount} por los alquileres terminados en {month}. ¡Gracias por sus recomendaciones!"
+    },
+    "statement": {
+      "subject": "Su extracto de {month} en {store}",
+      "title": "Su extracto de {month}",
+      "body": "{bookings, plural, one {# reserva} other {# reservas}} gracias a usted. Adeudado: {due}. Ya pagado: {paid}. Pendiente de pago: {remaining}."
+    }
+  },
+  "stripeAccountMigrated": {
+    "subject": "{storeName}: tus pagos llegan ahora a tu propia cuenta de Stripe",
+    "title": "Tus nuevos pagos llegan ahora a tu propia cuenta de Stripe.",
+    "firstPayout": "Stripe aplica un plazo al primer pago de una cuenta nueva, a menudo de 7 a 14 días según tu país y tu actividad; la fecha aparece en tu panel de Stripe.",
+    "payoutsPending": "Stripe aún debe validar tu cuenta bancaria para tus transferencias.",
+    "cta": "Ver mis ajustes de pago"
+  }
+}

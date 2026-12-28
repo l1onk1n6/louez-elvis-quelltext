@@ -1,0 +1,75 @@
+# Dependencies
+# (**/ so nested workspace dirs match too — bare patterns only match at the root)
+node_modules
+**/node_modules
+.pnpm-store
+
+# Build outputs and caches
+.next
+**/.next
+.turbo
+**/.turbo
+out
+dist
+build
+.tmp
+
+# Development
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+!README.md
+docs
+
+# Tests
+__tests__
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+coverage
+.nyc_output
+
+# Misc
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Internal development files
+specs
+tasks
+SPECIFICATIONS*.md
+CLAUDE.md
+AGENTS.md
+
+# Agent development files
+.claude
+.codex
+.agents
+.agent-docs
+
+# Local backups and patch artifacts
+**/*.bak-*
+**/*.tar.gz
+**/*.patch
+# v3 braucht seine pnpm-Patches (patches/) im Bau.
+!patches/*.patch

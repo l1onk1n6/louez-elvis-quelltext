@@ -1,0 +1,12 @@
+-- Elvis: nur fuer FRISCHE Datenbanken (CI, Neuaufbau).
+-- Die alte Wanderung 0135 (frueher 0086) aendert in einem einzigen Block erst
+-- store_members und dann `store_invitations`.`role` -- eine Spalte, die es nie gab
+-- (sie heisst member_role). Auf einer leeren Datenbank bricht sie darum ab.
+-- Ihre Bytes bleiben unveraendert (ihr Hash ist auf Live verbucht).
+-- Diese Wanderung legt vorher an, was 0135 an store_members tun sollte. Danach
+-- scheitert 0135s erste Anweisung an "Duplicate column name 'menu_permissions'",
+-- das der Runner als bereits vorhanden verbucht; der fehlerhafte Rest laeuft nie.
+-- Die Rolle admin in store_invitations setzt 0158.
+-- Auf Live existiert menu_permissions schon: der Runner verbucht diese Wanderung
+-- dort ohne Ausfuehrung (Abkuerzung "column already exists").
+ALTER TABLE `store_members` ADD `menu_permissions` json DEFAULT NULL, MODIFY COLUMN `member_role` enum('owner','admin','member') NOT NULL DEFAULT 'member';

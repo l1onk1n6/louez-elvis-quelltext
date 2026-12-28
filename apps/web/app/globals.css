@@ -1,0 +1,463 @@
+@import "tailwindcss";
+/* Graphical's install reports list every class the source used before the
+   install, and its guidance quotes classes as examples: neither is source. */
+@source not "../graphical/install";
+@source not "../GUI.md";
+@source not "../gui";
+/* Graphical's classes (text styles, spacing, corner-*, edge-*), right after Tailwind. */
+@import "../graphical/generated/tailwind-theme.css";
+@import "tw-animate-css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@plugin "@tailwindcss/typography";
+
+/* Graphical's variables load before the shared tokens: the storefronts'
+   `:root` and `.dark` colors in @louez/ui win outside `.theme-lagon`. */
+@import "../graphical/generated/theme.css";
+@import "@louez/ui/styles";
+/* The back office's color aliases install couldn't write in place (`.theme-lagon`). */
+@import "../graphical/generated/aliases.css";
+@import "./styles/dashboard-theme.css";
+
+@keyframes ai-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px -5px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 25px -3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  }
+}
+
+/* The welcome overlay's pointer, pressing by itself: the screen opens on a click. */
+@keyframes welcome-press {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  70% {
+    transform: scale(0.82);
+  }
+  80% {
+    transform: scale(1);
+  }
+}
+
+/* The onboarding's Stripe lock: the shackle lifted, then dropped shut, held. */
+@keyframes lock-close {
+  0%,
+  15% {
+    transform: translateY(-2.5px);
+  }
+  30%,
+  85% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes timeline-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes timeline-dash-flow {
+  to {
+    background-position: 8px 0;
+  }
+}
+
+.timeline-dot-pulse {
+  animation: timeline-dot-pulse 2.4s ease-out infinite;
+}
+
+.timeline-dash-flow {
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-primary) 35%, transparent) 0,
+    color-mix(in srgb, var(--color-primary) 35%, transparent) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+  animation: timeline-dash-flow 1.4s linear infinite;
+}
+
+/* One-shot double-pulse that draws attention to the checkout verification
+   composer when the required-mode panel first appears. */
+@keyframes attention-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent);
+  }
+  15% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 24%, transparent);
+  }
+  30% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent);
+  }
+  45% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 24%, transparent);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 0%, transparent);
+  }
+}
+
+.animate-attention-pulse {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: attention-pulse 1.4s ease-out;
+}
+
+/* A focused composer must always show its real focus ring, so cancel the pulse
+   (which animates box-shadow) while the field is focused. */
+.animate-attention-pulse:focus-within {
+  animation: none;
+}
+
+/* Periodic revolving-door turn on the "What's new" sidebar icon while entries
+   are unread — the badge alone is easy to scroll past. `perspective()` sits in
+   the transform list rather than on the parent so the icon needs no wrapper and
+   the button keeps its stacking context (its hover glow is a `-z-10` pseudo
+   element). The hover zoom uses the standalone `scale` property, which composes
+   with `transform` instead of fighting it. */
+@keyframes whats-new-flip {
+  from {
+    transform: perspective(100px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(100px) rotateY(360deg);
+  }
+}
+
+/* Pure rotation reads best accelerating and decelerating, hence in-out. */
+.animate-whats-new-flip {
+  animation: whats-new-flip 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-dot-pulse,
+  .timeline-dash-flow,
+  .animate-attention-pulse,
+  .animate-whats-new-flip {
+    animation: none;
+  }
+}
+
+/* The product photo cropper (zriz, headless). zriz lays its parts out inline
+   and paints nothing: this is the paint, on the stage's two inks. Each part
+   carries its name in `data-zriz-item`; gestures mark the root. */
+.product-image-cropper {
+  --cropper-ink: var(--stage-foreground);
+  --cropper-scrim: color-mix(in oklab, var(--stage) 72%, transparent);
+}
+
+.product-image-cropper [data-zriz-item="viewport"] {
+  overflow: clip;
+  cursor: grab;
+}
+
+.product-image-cropper:is([data-panning], [data-pinching]) [data-zriz-item="viewport"] {
+  cursor: grabbing;
+}
+
+/* Dimmed outside the frame; lighter while the photo moves, so it shows what
+   it is being framed against. */
+.product-image-cropper [data-zriz-item="mask"] {
+  background: var(--cropper-scrim);
+  transition: opacity 0.3s;
+}
+
+.product-image-cropper [data-zriz-item="mask"][data-interacting] {
+  opacity: 0.6;
+  transition-duration: 0.2s;
+}
+
+/* The frame: a white hairline, square like the file it cuts. */
+.product-image-cropper [data-zriz-item="area"][data-visible]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  outline: 1px solid color-mix(in oklab, var(--cropper-ink) 92%, transparent);
+  outline-offset: -1px;
+}
+
+.product-image-cropper [data-zriz-item="area"]:focus-visible {
+  outline: none;
+}
+
+.product-image-cropper [data-zriz-item="area"]:focus-visible::after {
+  outline: 2px solid var(--cropper-ink);
+  outline-offset: -2px;
+}
+
+/* Rule of thirds, only while something moves. */
+.product-image-cropper [data-zriz-item="grid"] {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.product-image-cropper [data-zriz-item="grid"][data-visible] {
+  opacity: 1;
+  transition-duration: 0.25s;
+}
+
+.product-image-cropper [data-zriz-item="grid"] > * {
+  min-width: 1px;
+  min-height: 1px;
+  background: color-mix(in oklab, var(--cropper-ink) 55%, transparent);
+}
+
+/* Handles: corner brackets and edge bars, drawn on the frame line; the hit
+   box around them stays zriz's 44 px. */
+.product-image-cropper [data-zriz-item="handle"] {
+  cursor: nwse-resize;
+}
+
+.product-image-cropper
+  [data-zriz-item="handle"]:is([data-edge="top-right"], [data-edge="bottom-left"]) {
+  cursor: nesw-resize;
+}
+
+.product-image-cropper [data-zriz-item="handle"]:is([data-edge="top"], [data-edge="bottom"]) {
+  cursor: ns-resize;
+}
+
+.product-image-cropper [data-zriz-item="handle"]:is([data-edge="left"], [data-edge="right"]) {
+  cursor: ew-resize;
+}
+
+.product-image-cropper [data-zriz-item="area"][data-visible] [data-zriz-item="handle"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  translate: -1px -1px;
+  background: var(--cropper-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 3px, 3px 3px, 3px 100%, 0 100%);
+  transform-origin: 1px 1px;
+}
+
+.product-image-cropper [data-zriz-item="handle"][data-edge$="right"]::before {
+  scale: -1 1;
+}
+
+.product-image-cropper [data-zriz-item="handle"][data-edge^="bottom"]::before {
+  scale: 1 -1;
+}
+
+.product-image-cropper [data-zriz-item="handle"][data-edge="bottom-right"]::before {
+  scale: -1 -1;
+}
+
+.product-image-cropper
+  [data-zriz-item="area"][data-visible]
+  [data-zriz-item="handle"]:is([data-edge="top"], [data-edge="bottom"])::before {
+  width: 22px;
+  height: 3px;
+  translate: -50% -1px;
+  clip-path: none;
+  border-radius: var(--radius-full);
+}
+
+.product-image-cropper
+  [data-zriz-item="area"][data-visible]
+  [data-zriz-item="handle"]:is([data-edge="left"], [data-edge="right"])::before {
+  width: 3px;
+  height: 22px;
+  translate: -1px -50%;
+  clip-path: none;
+  border-radius: var(--radius-full);
+}
+
+/* The straighten ruler: ticks on the stage, a centre needle, a dot over 0°
+   while the photo is off level. The handles step aside while it turns. */
+.product-image-cropper[data-rotating] [data-zriz-item="handle"] {
+  opacity: 0;
+}
+
+.product-image-cropper [data-zriz-item="dial"] {
+  position: relative;
+  height: 28px;
+  cursor: grab;
+  overflow-x: clip;
+  overflow-y: visible;
+  mask-image: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent);
+  outline: none;
+}
+
+.product-image-cropper [data-zriz-item="dial"][data-dragging] {
+  cursor: grabbing;
+}
+
+.product-image-cropper [data-zriz-item="dial"]:focus-visible {
+  border-radius: var(--radius-s);
+  box-shadow: inset 0 0 0 2px var(--cropper-ink);
+}
+
+.product-image-cropper [data-zriz-item="dial"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 22px;
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background: var(--cropper-ink);
+  transition: height 0.2s;
+}
+
+.product-image-cropper [data-zriz-item="dial"][data-dragging]::after {
+  height: 26px;
+  transition: none;
+}
+
+.product-image-cropper [data-zriz-item="dial-ticks"] > * {
+  top: 50%;
+  width: 1px;
+  height: 8px;
+  translate: 0 -50%;
+  background: color-mix(in oklab, var(--cropper-ink) 38%, transparent);
+}
+
+.product-image-cropper [data-zriz-item="dial-ticks"] > [data-major] {
+  height: 14px;
+  background: color-mix(in oklab, var(--cropper-ink) 80%, transparent);
+}
+
+.product-image-cropper [data-zriz-item="dial-ticks"] > [data-fade="0"] {
+  opacity: 0.25;
+}
+
+.product-image-cropper [data-zriz-item="dial-ticks"] > [data-fade="1"] {
+  opacity: 0.5;
+}
+
+.product-image-cropper [data-zriz-item="dial-ticks"] > [data-fade="2"] {
+  opacity: 0.75;
+}
+
+.product-image-cropper [data-zriz-item="dial"]:not([data-snapped]) [data-zero]::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--cropper-ink);
+}
+
+.product-image-cropper[data-disabled]
+  :is(
+    [data-zriz-item="viewport"],
+    [data-zriz-item="area"],
+    [data-zriz-item="handle"],
+    [data-zriz-item="dial"]
+  ) {
+  cursor: not-allowed;
+}
+
+/* Keep native CJK glyph shapes and line breaking without loading web fonts:
+   Inter still sets Latin text and digits, the system CJK face the rest.
+   `<body>` reads --font-body and headings --font-display; both are defined on
+   `:root` by graphical/generated/theme.css, which this file loads earlier. */
+:lang(zh) {
+  --font-body:
+    "Inter Variable", "Inter Variable Fallback", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-body);
+}
+:lang(ja) {
+  --font-body:
+    "Inter Variable", "Inter Variable Fallback", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    sans-serif;
+  --font-display: var(--font-body);
+}
+:lang(ko) {
+  --font-body:
+    "Inter Variable", "Inter Variable Fallback", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-body);
+}
+
+/*
+ * Height of the dashboard's mobile tab bar (components/dashboard/mobile-tab-bar.tsx),
+ * defined only on phones and only while the bar is mounted. Fixed bottom bars
+ * (save bar, reservation quick actions, toasts) add it to their offset so they
+ * sit above the tabs; everywhere else it falls back to 0.
+ */
+@media (max-width: 767px) {
+  :root:has([data-mobile-tabbar]) {
+    --dashboard-tabbar-h: calc(5.25rem + max(env(safe-area-inset-bottom, 0px), 10px));
+  }
+
+  /* The tab bar floats over the scroll area: bars that stick to its bottom
+     edge (form actions, inspection wizard) stop above the island instead. */
+  :root:has([data-mobile-tabbar]) [data-dashboard-content] .sticky.bottom-0 {
+    bottom: var(--dashboard-tabbar-h);
+  }
+
+  /* Gleap's launcher (dev audit widget) floats bottom-right: lift it off "Menu". */
+  :root:has([data-mobile-tabbar]) .bb-feedback-button,
+  :root:has([data-mobile-tabbar]) .gleap-notification-container {
+    bottom: calc(var(--dashboard-tabbar-h) + 12px) !important;
+  }
+}
+
+/* The settings' sections keep the card's fill and corner but drop its edge
+   inside the settings column (components/dashboard/settings-section.tsx).
+   The id outranks both of packages/ui's card-edge rules (!important), which
+   utilities cannot override. */
+#settings-content [data-settings-section] {
+  box-shadow: none !important;
+}
+
+/* reeent's design, for the surfaces co-branded with it: the sign-in opened
+   from reeent and its card in the sales channels. Values copied from the
+   marketplace's theme so both products show the same brand. Urbanist is its
+   face, self-hosted like Inter (latin subset of the variable font, SIL OFL), so
+   the build fetches no font. Lueur is the orange of reeent's r; the neutrals
+   are its warm greys and its ink. */
+@font-face {
+  font-family: "Urbanist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Urbanist/web/Urbanist-latin.woff2") format("woff2");
+  unicode-range:
+    U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-urbanist: "Urbanist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-reeent-ink: #131110;
+  --color-reeent-ink-2: #2f2c2a;
+  --color-reeent-text-2: #666360;
+  --color-reeent-well: #f4f2f0;
+  --color-reeent-line-strong: #d6d2ce;
+  --color-lueur-50: #fef5ed;
+  --color-lueur-100: #ffe8d7;
+  --color-lueur-200: #fed2b4;
+  --color-lueur-300: #ffb481;
+  --color-lueur-400: #fa934e;
+  --color-lueur-500: #eb7007;
+  --color-lueur-600: #cc5903;
+  --color-lueur-700: #b04907;
+  --color-lueur-800: #82340d;
+  --color-lueur-900: #58230c;
+}

@@ -1,0 +1,3 @@
+Auf dem Handy waren mehrere Listen abgeschnitten: Man sah nur die ersten ein, zwei Spalten, der Rest lag rechts ausserhalb des Bildschirms. Jetzt erscheinen **Rechnungen**, **Kunden**, **Produkte**, **Angebote** und die **Buchungen eines Kunden** auf dem Handy als Liste, in der jeder Eintrag alle Angaben zeigt, samt Knöpfen wie «Herunterladen» oder dem Aktionsmenü.
+
+In der **Statistik** und in der Produkttabelle einer **Buchung** fällt auf dem Handy je eine entbehrliche Spalte weg (die laufende Nummer bzw. der Stückpreis), damit der Rest auf den Bildschirm passt. Am Computer bleibt alles wie gewohnt.

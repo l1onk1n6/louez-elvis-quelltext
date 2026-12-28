@@ -1,0 +1,34 @@
+{
+  "name": "@louez/utils",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./countries": "./src/countries.ts",
+    "./currencies": "./src/currencies.ts",
+    "./referral-code": "./src/referral-code.ts",
+    "./sanitize-rich-text": "./src/html/sanitize-rich-text.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@louez/types": "workspace:*",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "htmlparser2": "12.0.0",
+    "sanitize-html": "2.18.1",
+    "tailwind-merge": "^3.4.0"
+  },
+  "devDependencies": {
+    "@louez/config": "workspace:*",
+    "@types/node": "^20.19.27",
+    "@types/sanitize-html": "2.16.2",
+    "tsx": "^4.21.0",
+    "typescript": "catalog:"
+  }
+}

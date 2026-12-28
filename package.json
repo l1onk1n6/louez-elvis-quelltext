@@ -1,0 +1,84 @@
+{
+  "name": "louez",
+  "version": "1.0.0",
+  "description": "Open-source equipment rental management platform with multi-tenant storefronts",
+  "keywords": [
+    "drizzle",
+    "equipment-rental",
+    "inventory-management",
+    "multi-tenant",
+    "mysql",
+    "nextjs",
+    "react",
+    "rental",
+    "reservation-system",
+    "saas",
+    "self-hosted",
+    "storefront",
+    "tailwindcss",
+    "typescript"
+  ],
+  "homepage": "https://github.com/synapsr/louez#readme",
+  "bugs": {
+    "url": "https://github.com/synapsr/louez/issues"
+  },
+  "license": "AGPL-3.0-only",
+  "author": "Synapsr <contact@synapsr.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/synapsr/louez.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "qa:storefront": "node scripts/storefront-qa/cli.mjs",
+    "release:notes": "node scripts/release-notes.mjs",
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:web": "turbo dev --filter=@louez/web",
+    "lint": "oxlint && pnpm audit:duplicates",
+    "lint:ox": "oxlint",
+    "audit:duplicates": "node scripts/audit-duplicates.mjs",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test --continue && node --test \"scripts/**/*.test.mjs\"",
+    "type-check:web": "turbo type-check --filter=@louez/web",
+    "format": "oxfmt --write apps packages docs scripts docker spec .github .vscode package.json pnpm-workspace.yaml turbo.json tsconfig.json \"*.md\" \"*.json\"",
+    "format:check": "oxfmt --check apps packages docs scripts docker spec .github .vscode package.json pnpm-workspace.yaml turbo.json tsconfig.json \"*.md\" \"*.json\"",
+    "check": "pnpm lint && pnpm type-check",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "db:generate": "turbo run db:generate --filter=@louez/db",
+    "db:migrate": "turbo run db:migrate --filter=@louez/db",
+    "db:migrate:run": "turbo run db:migrate:run --filter=@louez/db",
+    "db:push": "turbo run db:push --filter=@louez/db",
+    "db:studio": "turbo run db:studio --filter=@louez/db",
+    "db:seed": "turbo run db:seed --filter=web",
+    "marketplace:cohort-backfill": "pnpm --filter=@louez/web marketplace:cohort-backfill",
+    "marketplace:default-publication": "pnpm --filter=@louez/web marketplace:default-publication",
+    "variants:sync-inactive": "pnpm --filter=@louez/web variants:sync-inactive",
+    "payg:audit-pricing": "pnpm --filter=@louez/web payg:audit-pricing",
+    "payg:freeze-pricing": "pnpm --filter=@louez/web payg:freeze-pricing",
+    "billing:mark": "pnpm --filter=@louez/web billing:mark",
+    "billing:legacy-run": "pnpm --filter=@louez/web billing:legacy-run",
+    "billing:gross-backfill": "pnpm --filter=@louez/web billing:gross-backfill",
+    "billing:qa-stores": "pnpm --filter=@louez/web billing:qa-stores",
+    "pricing:fix-pricing-mode": "pnpm --filter=@louez/db run pricing:fix-pricing-mode",
+    "pricing:preflight": "pnpm --filter=@louez/db run pricing:preflight",
+    "pricing:backfill": "pnpm --filter=@louez/db run pricing:backfill",
+    "pricing:parity-report": "pnpm --filter=@louez/db run pricing:parity-report",
+    "pricing:parity-top-products": "pnpm --filter=@louez/db run pricing:parity-top-products"
+  },
+  "devDependencies": {
+    "@babel/parser": "7.28.5",
+    "@louez/config": "workspace:*",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "turbo": "^2.8.17",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@10.27.0"
+}

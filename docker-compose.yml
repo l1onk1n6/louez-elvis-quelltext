@@ -1,0 +1,181 @@
+# =============================================================================
+# Louez — one-command self-host
+# =============================================================================
+# `docker compose up -d` starts a complete standalone instance on
+# http://localhost:3000 with zero configuration: bundled MySQL, MinIO and
+# background removal, automatic schema setup at boot, the storefront at the
+# root of the site and the dashboard under /dashboard. Every value below can be
+# overridden from a .env file next to this compose file.
+#
+# Custom domain: set NEXT_PUBLIC_APP_URL and AUTH_URL to your public URL and
+# put a TLS reverse proxy in front of port 3000.
+# Multi-tenant (subdomain-routed) deployments: set LOUEZ_MODE=platform and
+# see .env.example for the full configuration surface.
+
+services:
+  louez:
+    image: synapsr/louez:${LOUEZ_IMAGE_TAG:-latest}
+    # To run from source instead of the published image, replace `image:` with:
+    # build:
+    #   context: .
+    #   dockerfile: docker/Dockerfile.web
+    #   target: app
+    ports:
+      - "${LOUEZ_PORT:-3000}:3000"
+    environment:
+      LOUEZ_MODE: ${LOUEZ_MODE:-standalone}
+      # Self-hosted instances bill nobody: no Louez fee, subscription row or invoice,
+      # whatever LOUEZ_MODE is. See .env.example.
+      LOUEZ_BILLING: ${LOUEZ_BILLING:-off}
+      # Stores stay indexable by search engines; off only for a staging instance.
+      LOUEZ_SEARCH_INDEXING: ${LOUEZ_SEARCH_INDEXING:-on}
+      DATABASE_URL: mysql://louez:${DB_PASSWORD:-louez}@db:3306/louez
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_APP_DOMAIN: ${NEXT_PUBLIC_APP_DOMAIN:-localhost:3000}
+      NEXT_PUBLIC_DASHBOARD_SUBDOMAIN: ${NEXT_PUBLIC_DASHBOARD_SUBDOMAIN:-app}
+      # Public website shared by the dashboard instead of the built-in
+      # storefront. Empty keeps the storefront address.
+      NEXT_PUBLIC_WEBSITE_URL: ${NEXT_PUBLIC_WEBSITE_URL:-}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      AUTH_TRUST_HOST: "true"
+      # Unset: no ingress is trusted to name the visitor. See .env.example.
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-}
+      # Leave empty to let the container generate and persist a secret in the
+      # louez_data volume (sessions then survive container recreation).
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      # Bundled MinIO object storage — private to this compose network, with
+      # images served same-origin by the app under /files.
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: louez
+      S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-louez}
+      S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-louez-minio-secret}
+      S3_PUBLIC_URL: /files
+      # Private OSS worker included below. Direct background removal is ready
+      # without an API key; GPT enhancement remains optional.
+      AI_IMAGE_BACKGROUND_REMOVAL_URL: http://background-removal:7000
+      AI_IMAGE_BACKGROUND_REMOVAL_TOKEN: ${BACKGROUND_REMOVAL_API_TOKEN:-}
+      AI_IMAGE_OPENAI_API_KEY: ${AI_IMAGE_OPENAI_API_KEY:-}
+      AI_IMAGE_MODEL: ${AI_IMAGE_MODEL:-}
+      AI_IMAGE_QUALITY: ${AI_IMAGE_QUALITY:-}
+      AI_IMAGE_ENHANCE_CREDITS: ${AI_IMAGE_ENHANCE_CREDITS:-}
+      AI_IMAGE_USD_PER_IMAGE: ${AI_IMAGE_USD_PER_IMAGE:-}
+      AI_IMAGE_DEBUG_ENABLED: ${AI_IMAGE_DEBUG_ENABLED:-}
+      # Optional integrations — set them in .env when you need them.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_CONNECT_WEBHOOK_SECRET: ${STRIPE_CONNECT_WEBHOOK_SECRET:-}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+      # Browser configuration is validated and injected by the server at
+      # runtime. Keep the explicit list aligned with apps/web's public env
+      # schema; NEXT_PUBLIC_APP_VERSION is omitted because it identifies the
+      # immutable image rather than the deployment.
+      NEXT_PUBLIC_FORMAT_LOCALE: ${NEXT_PUBLIC_FORMAT_LOCALE:-}
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
+      NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+      NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL:-}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+      NEXT_PUBLIC_GLEAP_API_KEY: ${NEXT_PUBLIC_GLEAP_API_KEY:-}
+      NEXT_PUBLIC_OPENREPLAY_PROJECT_KEY: ${NEXT_PUBLIC_OPENREPLAY_PROJECT_KEY:-}
+      NEXT_PUBLIC_OPENREPLAY_STOREFRONT_PROJECT_KEY: ${NEXT_PUBLIC_OPENREPLAY_STOREFRONT_PROJECT_KEY:-}
+      NEXT_PUBLIC_OPENREPLAY_INGEST_POINT: ${NEXT_PUBLIC_OPENREPLAY_INGEST_POINT:-}
+      NEXT_PUBLIC_FROMHELLO_API_URL: ${NEXT_PUBLIC_FROMHELLO_API_URL:-}
+      NEXT_PUBLIC_FROMHELLO_KEY: ${NEXT_PUBLIC_FROMHELLO_KEY:-}
+      NEXT_PUBLIC_FROMHELLO_COOKIE_DOMAIN: ${NEXT_PUBLIC_FROMHELLO_COOKIE_DOMAIN:-}
+      PAJ_STORE_SLUG: ${PAJ_STORE_SLUG:-}
+      PAJ_EMAIL: ${PAJ_EMAIL:-}
+      PAJ_PASSWORD: ${PAJ_PASSWORD:-}
+      # Elvis (GPS-Abholort): Umwandlung Adresse -> Koordinaten ueber geo.admin.ch; off schaltet ab.
+      GEO_ADMIN_GEOCODING: ${GEO_ADMIN_GEOCODING:-}
+      GEO_ADMIN_SEARCH_URL: ${GEO_ADMIN_SEARCH_URL:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+    volumes:
+      - louez_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      background-removal:
+        condition: service_healthy
+    restart: unless-stopped
+
+  background-removal:
+    image: synapsr/louez-background-removal:${LOUEZ_IMAGE_TAG:-latest}
+    # The published image is pulled in normal installs. Keeping the build
+    # definition makes source checkouts self-contained before a release exists.
+    build:
+      context: .
+      dockerfile: apps/background-removal/Dockerfile
+    environment:
+      BACKGROUND_REMOVAL_API_TOKEN: ${BACKGROUND_REMOVAL_API_TOKEN:-}
+    expose:
+      - "7000"
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-louez-root}
+      MYSQL_DATABASE: louez
+      MYSQL_USER: louez
+      MYSQL_PASSWORD: ${DB_PASSWORD:-louez}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # MinIO no longer publishes images (minio/minio is gone from Docker Hub and
+  # quay.io); Chainguard rebuilds it from source and keeps it patched. Same
+  # binary and on-disk format, so existing minio_data volumes keep working.
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    # The former upstream image ran as root, so volumes it created are
+    # root-owned; the Chainguard default (uid 65532) could not write to them.
+    user: "0:0"
+    # A bucket is a top-level directory of the data drive: creating it here
+    # replaces a one-shot `mc mb` job. The bucket stays private — the app
+    # streams assets through /files with its own credentials.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["mkdir -p /data/louez && exec minio server /data"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-louez}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-louez-minio-secret}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      # The image ships no curl, wget or grep: plain bash probes the
+      # liveness endpoint over /dev/tcp, without credentials.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /minio/health/live HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          read -r status <&3 && [[ $$status == *' 200 '* ]]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  louez_data:
+  mysql_data:
+  minio_data:

@@ -1,0 +1,49 @@
+{
+  "documentType": {
+    "invoice": "Rechnung",
+    "creditNote": "Gutschrift"
+  },
+  "labels": {
+    "number": "Nr.",
+    "date": "Datum",
+    "seller": "Verkäufer",
+    "buyer": "Kunde",
+    "contact": "Kontakt",
+    "companyNumber": "UID",
+    "siret": "Niederlassungsnummer",
+    "vatNumber": "MWST-Nr.",
+    "rcs": "Handelsregister",
+    "shareCapital": "Stammkapital",
+    "precedingInvoice": "Gutschrift zu Rechnung",
+    "payment": "Zahlung",
+    "paymentDate": "Zahlungsdatum",
+    "paymentMethod": "Zahlungsart"
+  },
+  "table": {
+    "description": "Gemietetes Fahrzeug",
+    "quantity": "Menge",
+    "unitPriceExclTax": "Tagesmiete exkl. MWST",
+    "vatRate": "MWST",
+    "totalExclTax": "Total exkl. MWST"
+  },
+  "vat": {
+    "title": "MWST-Übersicht",
+    "rate": "Satz",
+    "taxableAmount": "Steuerbare Grundlage",
+    "taxAmount": "MWST"
+  },
+  "totals": {
+    "exclTax": "Total exkl. MWST",
+    "tax": "Total MWST",
+    "inclTax": "Total inkl. MWST"
+  },
+  "methods": {
+    "stripe": "Online-Karte",
+    "cash": "Bargeld",
+    "card": "Karte",
+    "transfer": "Banküberweisung",
+    "check": "Scheck",
+    "other": "Andere",
+    "twint": "TWINT"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "documentType": {
+    "departure": "Abholprotokoll",
+    "return": "Rückgabeprotokoll"
+  },
+  "documentNumber": "Nr. {number}",
+  "reservationNumber": "Reservierung #{number}",
+  "sections": {
+    "inspectionDetails": "Protokolldetails",
+    "equipment": "Geprüfte Fahrzeuge",
+    "signature": "Unterschrift",
+    "notes": "Allgemeine Bemerkungen"
+  },
+  "parties": {
+    "store": "Vermieter",
+    "customer": "Kunde"
+  },
+  "period": {
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "performedBy": "Erfasst von"
+  },
+  "condition": {
+    "excellent": "Einwandfrei",
+    "good": "Gut",
+    "fair": "Gebraucht",
+    "damaged": "Beschädigt",
+    "label": "Zustand"
+  },
+  "table": {
+    "equipment": "Fahrzeug",
+    "condition": "Zustand",
+    "photos": "Bilder",
+    "notes": "Bemerkungen",
+    "photoUnavailable": "Bild nicht verfügbar"
+  },
+  "signature": {
+    "customerSignature": "Unterschrift des Kunden",
+    "signedAt": "Unterzeichnet am",
+    "ipAddress": "IP-Adresse",
+    "notSigned": "Nicht unterschrieben"
+  },
+  "footer": {
+    "poweredBy": "",
+    "generatedOn": "Erstellt am",
+    "page": "Seite",
+    "of": "von"
+  },
+  "summary": {
+    "totalItems": "Fahrzeuge",
+    "withIssues": "mit Beanstandungen",
+    "photos": "Bilder",
+    "damageDetected": "Schaden festgestellt",
+    "noDamage": "Kein Schaden"
+  }
+}

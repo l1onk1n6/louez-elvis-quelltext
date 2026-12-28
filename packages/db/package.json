@@ -1,0 +1,52 @@
+{
+  "name": "@louez/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./env": "./src/env.ts",
+    "./payment-receipts": "./src/payment-receipts.ts",
+    "./test-reservations": "./src/test-reservations.ts",
+    "./demo-stores": "./src/demo-stores.ts",
+    "./billing-queue": "./src/billing-queue.ts",
+    "./billing-policy": "./src/billing-policy.ts",
+    "./testing": "./src/testing/test-database.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:run": "tsx src/migrate.ts",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "pricing:fix-pricing-mode": "tsx src/scripts/pricing-fix-pricing-mode.ts",
+    "pricing:preflight": "tsx src/scripts/pricing-preflight.ts",
+    "pricing:backfill": "tsx src/scripts/pricing-backfill.ts",
+    "slugs:backfill": "tsx src/scripts/slugs-backfill.ts",
+    "payments:link-stripe-refunds": "tsx src/scripts/payments-link-stripe-refunds.ts",
+    "pricing:parity-report": "tsx src/scripts/pricing-parity-report.ts",
+    "pricing:parity-top-products": "tsx src/scripts/pricing-parity-top-products.ts",
+    "store:clone": "tsx src/scripts/store-clone.ts",
+    "reservations:backfill-billable-at": "tsx src/scripts/reservations-backfill-billable-at.ts",
+    "test": "SKIP_ENV_VALIDATION=true node --import tsx --test \"src/**/*.test.{ts,mjs}\"",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@louez/types": "workspace:*",
+    "@t3-oss/env-core": "^0.13.10",
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.2",
+    "mysql2": "^3.24.6",
+    "nanoid": "^5.1.16",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@louez/config": "workspace:*",
+    "drizzle-kit": "^0.31.8",
+    "tsx": "^4.21.0",
+    "typescript": "catalog:"
+  }
+}

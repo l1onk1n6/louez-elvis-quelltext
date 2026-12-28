@@ -1,0 +1,1 @@
+Several places were hardened behind the scenes: the GPS tracking login, email sending, CSV import error messages and self-service rental. Nothing changes for you; credentials and customer data are simply better protected.

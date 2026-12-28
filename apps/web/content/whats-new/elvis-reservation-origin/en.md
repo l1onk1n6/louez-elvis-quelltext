@@ -1,0 +1,1 @@
+Every new booking in the reservation list carries a badge with its **origin**: **Website** (booked by the customer), **Team – name** (entered by a team member) or **Partner** (from a connected partner platform). Older bookings keep their previous display.
