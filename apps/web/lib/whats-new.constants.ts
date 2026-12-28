@@ -141,6 +141,16 @@ export const WHATS_NEW_ANNOUNCEMENTS: WhatsNewAnnouncement[] = [
   // Eintraege fuer Elvis' Auslieferungen (v2.3.1-elvis.N), neueste zuerst.
   // Pflege bei jeder Version: siehe VERSIONIERUNG.md.
   {
+    id: "elvis-customer-return-link",
+    publisher: "pixmatic",
+    category: "feature",
+    date: "2026-12-28",
+    titleKey: "announcements.elvis-customer-return-link.title",
+    descriptionKey: "announcements.elvis-customer-return-link.description",
+    icon: MailIcon,
+    href: "/dashboard/reservations",
+  },
+  {
     id: "elvis-quantity-entry",
     publisher: "pixmatic",
     category: "improvement",

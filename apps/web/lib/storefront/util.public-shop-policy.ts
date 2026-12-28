@@ -49,6 +49,8 @@ const OPEN_PATHS = [
   "/rental-intake",
   "/eigenstaendige-anmietung",
   "/stammkundenmiete",
+  // Elvis (elvis.19): die Rueckgabe durch den Kunden, hinter einem Token.
+  "/rueckgabe",
   // Legally required pages, and the review link from the thank-you mail.
   "/legal",
   "/terms",

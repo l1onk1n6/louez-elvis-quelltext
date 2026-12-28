@@ -8675,6 +8675,10 @@
           "title": "Einzahlungsschein auf der Rechnung wieder lesbar",
           "description": "Im QR-Zahlteil der Rechnungs-PDF erschienen Namen, IBAN, Betrag und Adressen als Kästchen; nur der QR-Code war lesbar. Neue Rechnungen zeigen den ganzen Zahlteil wieder lesbar. Bereits ausgestellte Rechnungen bleiben unverändert, weil das PDF beim Ausstellen gespeichert wird."
         },
+        "elvis-customer-return-link": {
+          "title": "Rückgabe ohne Sie vor Ort",
+          "description": "In einer laufenden Miete schicken Sie dem Kunden einen Rückgabe-Link per E-Mail. Er erfasst Kilometerstand, Fotos, Schäden und Unterschrift selbst; die Miete wird abgeschlossen, und Sie bekommen eine Meldung. Die Kaution geben Sie wie gewohnt frei."
+        },
         "elvis-copy-link": {
           "title": "«Link kopieren» klappt auf iPhone und iPad",
           "description": "Kopieren zeigt jetzt immer «Kopiert ✓» oder markiert den Link zum manuellen Kopieren. Bei «Selbstmiete» gibt es zusätzlich «Teilen» für WhatsApp, SMS oder Mail."
@@ -11066,6 +11070,7 @@
       "legalInfo": "Rechtliche Informationen",
       "cgv": "Allgemeine Geschäftsbedingungen",
       "legalNotice": "Impressum",
+      "sourceCode": "Quelltext (AGPL-3.0)",
       "signIn": "Anmelden",
       "allRightsReserved": "Alle Rechte vorbehalten.",
       "poweredBy": "Bereitgestellt von",

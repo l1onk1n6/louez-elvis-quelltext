@@ -8675,6 +8675,10 @@
           "title": "Payment slip on invoices readable again",
           "description": "In the QR payment part of the invoice PDF, names, IBAN, amount and addresses appeared as boxes; only the QR code was readable. New invoices show the whole payment part readable again. Invoices already issued stay unchanged, because the PDF is stored when it is issued."
         },
+        "elvis-customer-return-link": {
+          "title": "Returns without you on site",
+          "description": "From an ongoing rental, email the customer a return link. They record the odometer, photos, damage and their signature themselves; the rental is completed and you are notified. You release the deposit as usual."
+        },
         "elvis-copy-link": {
           "title": "“Copy link” works on iPhone and iPad",
           "description": "Copying now always shows “Copied ✓” or selects the link so you can copy it manually. “Self rental” also has a “Share” button for WhatsApp, text message or email."
@@ -11066,6 +11070,7 @@
       "legalInfo": "Legal information",
       "cgv": "Terms of Service",
       "legalNotice": "Legal Notice",
+      "sourceCode": "Source code (AGPL-3.0)",
       "signIn": "Sign in",
       "allRightsReserved": "All rights reserved.",
       "poweredBy": "Powered by",

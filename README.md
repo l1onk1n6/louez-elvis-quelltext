@@ -21,6 +21,7 @@ Jeder Tag in diesem Repository entspricht genau einem ausgelieferten Abbild:
 | Tag in diesem Repo | Ausgeliefertes Abbild       | Louez-Basis |
 |--------------------|-----------------------------|-------------|
 | `v3.0.0-elvis.18`  | `louez-elvis:v3.0.0-elvis.18` | v3.0.0    |
+| `v3.0.0-elvis.19`  | `louez-elvis:v3.0.0-elvis.19` | v3.0.0    |
 
 Schema: `v<Louez-Basis>-elvis.<N>` – N zählt die Auslieferungen auf einer Basis.
 Jede Fassung wird hier als ein einzelner Commit abgelegt; die interne

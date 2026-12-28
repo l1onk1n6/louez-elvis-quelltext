@@ -38,6 +38,7 @@ import { getStripeAccountAccess, signedInConnectViewer } from "@/lib/stripe/acco
 import { isSmsConfigured } from "@/lib/sms";
 import { getCurrentStore } from "@/lib/store-context";
 import { ladeSelbstbedienungsBelege } from "@/lib/reservations/selbstbedienung-belege";
+import { getReturnLinkStatus, isSelfServiceReservation } from "@/lib/reservations/return-link.server";
 
 import { ReservationDetailClient, type StripeAccountsReading } from "./reservation-detail-client";
 import { opensInStripe } from "./util.stripe-refund";
@@ -317,6 +318,24 @@ export default async function ReservationDetailPage({ params }: ReservationDetai
   );
   // Elvis (selbstmiete): Belege einer Selbstmiete (nur wenn die Reservierung eine ist).
   const selbstbedienungsBelege = await ladeSelbstbedienungsBelege(id, store.id);
+  // Elvis (elvis.19): Rueckgabe durch Kunde per Link -- laufende Miete, keine Selbstmiete, Schreibrecht.
+  const returnLinkStatus =
+    reservation.status === "ongoing" &&
+    hasPermission(store.role, "write") &&
+    !(await isSelfServiceReservation(db, store.id, id))
+      ? await getReturnLinkStatus(db, store.id, id)
+      : null;
+  const returnLink = returnLinkStatus
+    ? {
+        active: returnLinkStatus.active
+          ? {
+              expiresAt: returnLinkStatus.active.expiresAt.toISOString(),
+              sentAt: returnLinkStatus.active.sentAt?.toISOString() ?? null,
+              sentTo: returnLinkStatus.active.sentTo,
+            }
+          : null,
+      }
+    : null;
   // Elvis (kilometer.1/.3): Freikilometer der Buchung und Staende aus den Protokollen.
   const [kmRow] = await db
     .select({
@@ -411,6 +430,7 @@ export default async function ReservationDetailPage({ params }: ReservationDetai
             : null
         }
         selbstbedienungsBelege={selbstbedienungsBelege}
+        returnLink={returnLink}
         kilometer={kilometer}
       />
     </>

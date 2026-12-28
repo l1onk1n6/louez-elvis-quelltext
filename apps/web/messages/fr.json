@@ -8674,6 +8674,10 @@
           "title": "Bulletin de versement à nouveau lisible sur la facture",
           "description": "Dans la section paiement QR de la facture PDF, les noms, l’IBAN, le montant et les adresses apparaissaient sous forme de carrés ; seul le code QR était lisible. Les nouvelles factures affichent à nouveau toute la section paiement de manière lisible. Les factures déjà émises restent inchangées, car le PDF est enregistré lors de l’émission."
         },
+        "elvis-customer-return-link": {
+          "title": "Retour sans vous sur place",
+          "description": "Depuis une location en cours, envoyez au client un lien de retour par e-mail. Il saisit le kilométrage, les photos, les dommages et sa signature lui-même ; la location est clôturée et vous êtes prévenu. Vous libérez la caution comme d’habitude."
+        },
         "elvis-copy-link": {
           "title": "« Copier le lien » fonctionne sur iPhone et iPad",
           "description": "La copie affiche désormais toujours « Copié ✓ » ou sélectionne le lien pour le copier manuellement. « Libre-location » propose aussi « Partager » pour WhatsApp, SMS ou e-mail."
@@ -11052,6 +11056,7 @@
       "legalInfo": "Informations légales",
       "cgv": "Conditions générales de vente",
       "legalNotice": "Mentions légales",
+      "sourceCode": "Code source (AGPL-3.0)",
       "signIn": "Se connecter",
       "allRightsReserved": "Tous droits réservés.",
       "poweredBy": "Propulsé par",

@@ -13,7 +13,7 @@ interface RateLimitEntry {
   blockedUntil?: number;
 }
 
-export type RateLimitBucket = "send" | "verify" | "contact";
+export type RateLimitBucket = "send" | "verify" | "contact" | "returnLink";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const BLOCK_MS = 30 * 60 * 1000;
@@ -23,12 +23,15 @@ const MAX_ATTEMPTS: Record<RateLimitBucket, number> = {
   send: 3,
   verify: 5,
   contact: 5,
+  // Elvis (elvis.19): Abschicken der Rueckgabe per Link, je Link (Tippfehler im Stand kommen vor).
+  returnLink: 10,
 };
 
 const buckets: Record<RateLimitBucket, Map<string, RateLimitEntry>> = {
   send: new Map(),
   verify: new Map(),
   contact: new Map(),
+  returnLink: new Map(),
 };
 
 let lastCleanup = Date.now();

@@ -24,7 +24,6 @@ import {
   reservationItemUnits,
   reservationItems,
   reservations,
-  stores,
 } from "@louez/db";
 import {
   type CompleteInspectionInput,
@@ -37,8 +36,6 @@ import {
 
 import { log } from "@/lib/evlog";
 import { generateContract } from "@/lib/pdf/generate";
-import { sendMileageInvoiceEmail } from "@/lib/invoicing/mileage-invoice-email";
-import { generateInvoiceForPayment } from "@/lib/invoicing/service";
 import { isInspectionResumable } from "@/lib/reservations/inspection-draft";
 import { checkDepositWaiver, WAIVED_DEPOSIT_STATUS } from "@/lib/reservations/deposit-waiver";
 import {
@@ -53,13 +50,14 @@ import {
   resolveDepartureLicenseEvidence,
   usesOperatingHours,
 } from "@/lib/reservations/inspection-evidence";
-import { getIncludedRentalKilometres, requiresOdometerForCategory } from "@/lib/reservations/mileage";
+import { requiresOdometerForCategory } from "@/lib/reservations/mileage";
 import {
-  computeLateReturn,
-  formatLateReturnNote,
-  type LateReturnResult,
-} from "@/lib/reservations/late-return";
-import { loadLateReturnItems } from "@/lib/reservations/late-return.server";
+  issueReturnChargeInvoice,
+  lateReturnActivityMetadata,
+  planReturnCharges,
+  type ReturnChargePlan,
+  writeReturnCharges,
+} from "@/lib/reservations/return-charges";
 import { validateOdometerAgainstPreviousReturn } from "@/lib/reservations/odometer";
 import { checkReturnOdometer } from "@/lib/reservations/odometer-rules";
 import { getCurrentStore, getCurrentUserId } from "@/lib/store-context";
@@ -660,116 +658,24 @@ export async function completeInspection(
 
   const now = new Date();
 
-  // Mehrkilometer (elvis.13): gefahrene km ueber den Inklusiv-km der Buchung,
-  // zum Satz der Buchung, als offene Anpassungszahlung. Den Beleg dazu erzeugt
-  // generateInvoiceForPayment mit allowPendingAdjustment nach dem Commit.
-  let mileageResult: {
-    excessKm: number;
-    chargeAmount: number;
-    currency: string;
-    allowanceNote?: string;
-  } | null = null;
-  let mileagePaymentId: string | null = null;
-  // Elvis (elvis.17, Regel 24.12.2026): es zaehlt das echte Rueckgabedatum -- der Abschluss
-  // dieses Protokolls. Ueber 60 Minuten Kulanz kostet jeder angefangene Tag den Tagestarif
-  // (lib/reservations/late-return), als eigene offene Nachbelastung; die Freikilometer wachsen
-  // je Zusatztag um die Tagespauschale. Frueher zurueck aendert nichts.
-  let lateResult: LateReturnResult | null = null;
-  let latePaymentId: string | null = null;
-  let lateNote: string | null = null;
-  let lateCurrency = "CHF";
-  let lateActualReturn: Date | null = null;
+  // Mehrkilometer (elvis.13) und Verspaetung (elvis.17): seit elvis.19 in
+  // lib/reservations/return-charges.ts, dieselbe Rechnung wie die Rueckgabe per Link.
+  // Den Beleg dazu erzeugt issueReturnChargeInvoice nach dem Commit.
+  let charges: ReturnChargePlan | null = null;
   if (inspection.type === "return") {
-    const [rental] = await db
-      .select({
-        startDate: reservations.startDate,
-        pickedUpAt: reservations.pickedUpAt,
-        endDate: reservations.endDate,
-        dailyAllowanceKm: reservations.dailyMileageAllowanceKm,
-        settings: stores.settings,
-      })
-      .from(reservations)
-      .innerJoin(stores, eq(stores.id, reservations.storeId))
-      .where(and(eq(reservations.id, inspection.reservationId), eq(reservations.storeId, store.id)))
-      .limit(1);
-    if (rental) {
-      // Eine angegebene Rueckgabezeit gilt nur zwischen Abholung und jetzt (5 min Uhrenspiel).
-      let actualReturn = now;
-      if (actualReturnAt) {
-        const angegeben = new Date(actualReturnAt);
-        const frueheste = rental.pickedUpAt ?? rental.startDate;
-        if (
-          !Number.isFinite(angegeben.getTime()) ||
-          angegeben.getTime() > now.getTime() + 5 * 60 * 1000 ||
-          angegeben.getTime() < frueheste.getTime()
-        ) {
-          return { error: "errors.invalidData" };
-        }
-        actualReturn = angegeben.getTime() > now.getTime() ? now : angegeben;
-      }
-      lateActualReturn = actualReturn;
-      lateCurrency = rental.settings?.currency || "CHF";
-      lateResult = computeLateReturn({
-        bookedEnd: rental.endDate,
-        actualReturn,
-        items: await loadLateReturnItems(db, [inspection.reservationId]),
-        dailyMileageAllowanceKm: rental.dailyAllowanceKm,
-        timezone: rental.settings?.timezone ?? undefined,
-      });
-      if (lateResult.amount > 0) {
-        latePaymentId = nanoid();
-        lateNote = formatLateReturnNote(lateResult, lateCurrency);
-      }
+    const planned = await planReturnCharges(db, {
+      reservationId: inspection.reservationId,
+      storeId: store.id,
+      now,
+      requestedReturnAt: actualReturnAt,
+      returnOdometerKm: inspectionOdometerKm,
+    });
+    if (planned === "invalid") {
+      return { error: "errors.invalidData" };
     }
+    charges = planned;
   }
-  if (inspection.type === "return" && inspectionOdometerKm !== null) {
-    const [rental] = await db
-      .select({
-        startDate: reservations.startDate,
-        endDate: reservations.endDate,
-        dailyAllowanceKm: reservations.dailyMileageAllowanceKm,
-        mileageRate: reservations.mileageRatePerKm,
-        settings: stores.settings,
-      })
-      .from(reservations)
-      .innerJoin(stores, eq(stores.id, reservations.storeId))
-      .where(and(eq(reservations.id, inspection.reservationId), eq(reservations.storeId, store.id)))
-      .limit(1);
-    const [departure] = await db
-      .select({ odometerKm: inspections.odometerKm })
-      .from(inspections)
-      .where(
-        and(eq(inspections.reservationId, inspection.reservationId), eq(inspections.type, "departure")),
-      )
-      .limit(1);
-    if (rental && departure?.odometerKm != null) {
-      // Schutz fuer Altdaten (Rueckgabe unter Abholstand wird oben abgewiesen).
-      const drivenKm = Math.max(0, inspectionOdometerKm - departure.odometerKm);
-      const allowedKm = getIncludedRentalKilometres(
-        [
-          {
-            startDate: rental.startDate,
-            endDate: rental.endDate,
-            dailyMileageAllowanceKm: rental.dailyAllowanceKm,
-            mileageRatePerKm: rental.mileageRate,
-          },
-        ],
-        rental.settings?.timezone ?? undefined,
-      );
-      const extraKm = lateResult?.extraAllowanceKm ?? 0;
-      const excessKm = allowedKm === null ? 0 : Math.max(0, drivenKm - (allowedKm + extraKm));
-      const chargeAmount = Math.round(excessKm * Number(rental.mileageRate) * 100) / 100;
-      mileageResult = {
-        excessKm,
-        chargeAmount,
-        currency: rental.settings?.currency || "CHF",
-        ...(allowedKm !== null && extraKm > 0
-          ? { allowanceNote: ` (Freikilometer inkl. ${lateResult!.lateDays === 1 ? "1 Zusatztag" : `${lateResult!.lateDays} Zusatztage`}: ${(allowedKm + extraKm).toLocaleString("de-CH")} km)` }
-          : {}),
-      };
-      if (chargeAmount > 0) mileagePaymentId = nanoid();
-    }
-  }
+  const mileageResult = charges?.mileage ?? null;
 
   const written = await db.transaction(async (tx) => {
     if (!(await lockStoreReservation(tx, store.id, inspection.reservationId))) return false;
@@ -788,61 +694,13 @@ export async function completeInspection(
       })
       .where(eq(inspections.id, inspectionId));
 
-    if (mileagePaymentId && mileageResult) {
-      await tx.insert(payments).values({
-        id: mileagePaymentId,
+    if (charges) {
+      await writeReturnCharges(tx, {
         reservationId: inspection.reservationId,
-        amount: mileageResult.chargeAmount.toFixed(2),
-        type: "adjustment",
-        method: "other",
-        status: "pending",
-        currency: mileageResult.currency,
-        notes: "Mehrkilometer: " + mileageResult.excessKm + " km" + (mileageResult.allowanceNote ?? ""),
-        createdAt: now,
-        updatedAt: now,
-      });
-      // Abrechnungs-Schnappschuss der Buchung liest payments ([DL-13]).
-      await markReservation(tx, { id: inspection.reservationId, storeId: store.id });
-      await tx.insert(reservationActivity).values({
-        reservationId: inspection.reservationId,
-        activityType: "payment_initiated",
+        storeId: store.id,
         userId: handelnderId,
-        metadata: {
-          kind: "mileage_charge_created",
-          amount: mileageResult.chargeAmount.toFixed(2),
-          excessKm: mileageResult.excessKm,
-        },
-      });
-    }
-
-    if (latePaymentId && lateResult && lateNote) {
-      await tx.insert(payments).values({
-        id: latePaymentId,
-        reservationId: inspection.reservationId,
-        amount: lateResult.amount.toFixed(2),
-        type: "adjustment",
-        method: "other",
-        status: "pending",
-        currency: lateCurrency,
-        notes: lateNote,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await markReservation(tx, { id: inspection.reservationId, storeId: store.id });
-      await tx.insert(reservationActivity).values({
-        reservationId: inspection.reservationId,
-        activityType: "payment_initiated",
-        userId: handelnderId,
-        description: lateNote,
-        metadata: {
-          kind: "late_return_charge_created",
-          amount: lateResult.amount.toFixed(2),
-          lateDays: lateResult.lateDays,
-          minutesLate: lateResult.minutesLate,
-          dayRates: lateResult.dayRates,
-          extraAllowanceKm: lateResult.extraAllowanceKm,
-          actualReturnAt: lateActualReturn?.toISOString() ?? null,
-        },
+        now,
+        plan: charges,
       });
     }
 
@@ -855,18 +713,8 @@ export async function completeInspection(
       userId: handelnderId,
       ...(licenseEvidence
         ? { metadata: { licenseEvidence } }
-        : lateResult
-          ? {
-              metadata: {
-                lateReturn: {
-                  minutesLate: lateResult.minutesLate,
-                  lateDays: lateResult.lateDays,
-                  withinGrace: lateResult.withinGrace,
-                  amount: lateResult.amount.toFixed(2),
-                  actualReturnAt: lateActualReturn?.toISOString() ?? null,
-                },
-              },
-            }
+        : charges?.late
+          ? { metadata: { lateReturn: lateReturnActivityMetadata(charges) } }
           : {}),
     });
 
@@ -919,22 +767,7 @@ export async function completeInspection(
   // elvis.7: die neu erzeugte Rechnung geht gleich per Mail an den Kunden (nie doppelt).
   // elvis.17: Verspaetung und Mehrkilometer stehen auf EINER Zusatzrechnung (zwei Zeilen, ein
   // QR-Zahlteil ueber den Gesamtbetrag), die wie bisher gleich an den Kunden geht.
-  const chargePaymentIds = [mileagePaymentId, latePaymentId].filter((id): id is string => Boolean(id));
-  if (chargePaymentIds.length > 0) {
-    const [primaryPaymentId, ...additionalPaymentIds] = chargePaymentIds as [string, ...string[]];
-    try {
-      const generation = await generateInvoiceForPayment(primaryPaymentId, {
-        allowPendingAdjustment: true,
-        additionalPendingAdjustmentIds: additionalPaymentIds,
-      });
-      await sendMileageInvoiceEmail({ generation, paymentId: primaryPaymentId });
-    } catch (error) {
-      log.error(
-        "invoicing",
-        `mileage invoice failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
+  if (charges) await issueReturnChargeInvoice(charges);
 
   let repairDowntimeSuggestion: RepairDowntimeSuggestion | undefined;
 

@@ -6160,3 +6160,36 @@ export const customerIntakeDocuments = mysqlTable(
     storeCustomerIdx: index("customer_intake_documents_store_customer_idx").on(table.storeId, table.customerId),
   }),
 );
+
+// Elvis (elvis.19, Stefan 28.12.2026): Rueckgabe durch den Kunden per Link. Elvis
+// schickt dem Kunden einer laufenden Miete einen persoenlichen Link; dort erfasst
+// der Kunde das Rueckgabeprotokoll selbst (wie bei der Selbstmiete). Gespeichert
+// wird nur der SHA-256 des Tokens; die verschluesselte Kopie dient «Link kopieren».
+// Je Reservierung gilt hoechstens ein Link: ein neuer zieht die alten zurueck.
+export const reservationReturnLinks = mysqlTable(
+  "reservation_return_links",
+  {
+    id: id(),
+    storeId: varchar("store_id", { length: 21 }).notNull(),
+    reservationId: varchar("reservation_id", { length: 21 }).notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    tokenEncrypted: longtext("token_encrypted"),
+    tokenIv: varchar("token_iv", { length: 32 }),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    createdByUserId: varchar("created_by_user_id", { length: 21 }),
+    sentTo: varchar("sent_to", { length: 255 }),
+    sentAt: timestamp("sent_at", { mode: "date" }),
+    revokedAt: timestamp("revoked_at", { mode: "date" }),
+    usedAt: timestamp("used_at", { mode: "date" }),
+    inspectionId: varchar("inspection_id", { length: 21 }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    tokenUnique: unique("reservation_return_links_token_unique").on(table.tokenHash),
+    storeReservationIdx: index("reservation_return_links_store_reservation_idx").on(
+      table.storeId,
+      table.reservationId,
+    ),
+  }),
+);

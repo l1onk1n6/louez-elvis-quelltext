@@ -38,6 +38,7 @@ import { getCurrentStore } from "@/lib/store-context";
 
 import { InspectionView } from "./components/inspection-view";
 import { InspectionWizard } from "./components/inspection-wizard";
+import { expandInspectionLines } from "@/lib/reservations/inspection-lines";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -317,66 +318,31 @@ export default async function InspectionPage({ params }: PageProps) {
     assignedUnitsByItemId.set(unit.reservationItemId, units);
   }
 
-  const formattedItems = reservationItemsData
-    .filter((item) => item.productId !== null)
-    .flatMap<InspectionWizardItem>((item) => {
-      const product = {
+  // Zeilen je Einheit: seit elvis.19 in lib/reservations/inspection-lines.ts, dieselbe Regel
+  // baut die Abschnitte der Rueckgabe per Link.
+  const formattedItems = expandInspectionLines(
+    reservationItemsData.filter((item) => item.productId !== null),
+    assignedUnitsByItemId,
+  ).map<InspectionWizardItem>((line) => {
+    const item = line.item;
+    // Wie createInspection (elvis.13): Bagger (Betriebsstunden) und RIPPA-Zubehoer
+    // brauchen die fuenf Fahrzeugansichten nicht.
+    return {
+      id: line.id,
+      reservationItemId: line.reservationItemId,
+      quantity: line.quantity,
+      productUnitId: line.productUnitId,
+      unitIdentifier: line.unitIdentifier,
+      product: {
         id: item.productId as string,
         name: item.productName,
         images: (item.productImages as string[]) || [],
-      };
-      // Wie createInspection (elvis.13): Bagger (Betriebsstunden) und RIPPA-Zubehoer
-      // brauchen die fuenf Fahrzeugansichten nicht.
-      const requiresVehicleViews =
-        !usesOperatingHours(item.categoryName) && !isRippaAccessory(item.categoryName);
-      const itemUsesOperatingHours = usesOperatingHours(item.categoryName);
-      const itemAssignedUnits = assignedUnitsByItemId.get(item.id) ?? [];
-
-      if (itemAssignedUnits.length === 0) {
-        return [
-          {
-            id: item.id,
-            reservationItemId: item.id,
-            quantity: item.quantity,
-            productUnitId: null,
-            unitIdentifier: null,
-            product,
-            requiresVehicleViews,
-            usesOperatingHours: itemUsesOperatingHours,
-          },
-        ];
-      }
-
-      const unitRows = itemAssignedUnits.map((unit) => ({
-        id: `${item.id}-${unit.productUnitId}`,
-        reservationItemId: item.id,
-        quantity: 1,
-        productUnitId: unit.productUnitId,
-        unitIdentifier: unit.identifier,
-        product,
-        requiresVehicleViews,
-        usesOperatingHours: itemUsesOperatingHours,
-      }));
-
-      const unassignedQuantity = item.quantity - itemAssignedUnits.length;
-      if (unassignedQuantity <= 0) {
-        return unitRows;
-      }
-
-      return [
-        ...unitRows,
-        {
-          id: item.id,
-          reservationItemId: item.id,
-          quantity: unassignedQuantity,
-          productUnitId: null,
-          unitIdentifier: null,
-          product,
-          requiresVehicleViews,
-          usesOperatingHours: itemUsesOperatingHours,
-        },
-      ];
-    });
+      },
+      requiresVehicleViews:
+        !usesOperatingHours(item.categoryName) && !isRippaAccessory(item.categoryName),
+      usesOperatingHours: usesOperatingHours(item.categoryName),
+    };
+  });
 
   let initialInspections: ReturnType<typeof buildInitialInspections> | undefined;
   if (existingInspection) {

@@ -26,6 +26,8 @@ const PRIVATE_PATHS = [
   "/rental-intake",
   "/eigenstaendige-anmietung",
   "/stammkundenmiete",
+  // Elvis (elvis.19): Rueckgabe durch den Kunden per Link.
+  "/rueckgabe",
   "/legal",
   "/terms",
 ] as const;

@@ -95,7 +95,8 @@ const loadAdminEmailStore = async (storeId: string) => {
   return store ?? null;
 };
 
-const findOwnerEmail = async (storeId: string): Promise<string | null> => {
+/** Elvis (elvis.19): auch die Rueckgabe per Link meldet sich an diese Adresse. */
+export const findOwnerEmail = async (storeId: string): Promise<string | null> => {
   const [owner] = await db
     .select({ email: users.email })
     .from(storeMembers)

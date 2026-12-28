@@ -11,6 +11,12 @@ Das `CHANGELOG.md` daneben gehört zu synapsr/louez und bleibt unverändert, dam
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Fusszeile der Buchungsseiten und des Kundenkontos (volle und kompakte Fassung): fester Link
+  «Quelltext (AGPL-3.0)» neben AGB, Impressum und Datenschutz, auf das öffentliche
+  Quelltext-Repository `https://github.com/l1onk1n6/louez-elvis-quelltext` (neuer Tab), § 13
+  AGPL-3.0. Text in allen 13 Sprachen (`storefront.footer.sourceCode`).
+
 Neue Basis: Louez **v3.0.0** (vorher v2.3.1). Unsere Funktionen werden gruppenweise auf v3
 nachgespielt (Zweig `v3/umstellung`); Abnahme gegen `FUNKTIONSINVENTAR.md`.
 
@@ -26,6 +32,36 @@ nachgespielt (Zweig `v3/umstellung`); Abnahme gegen `FUNKTIONSINVENTAR.md`.
   je Schlüssel zusammengeführt. Louez-Logo ersetzt: Seitenleiste, Anmeldung, Willkommensfenster,
   Kacheln u. a. tragen die Elvis-Marke, Konto-Mails (Anmeldecode, Passwort) das
   pixmatic-Zeichen; Manifest und Favicons Elvis; keine Bewertungsbitte für Louez.
+
+### Hinzugefügt (Rückgabe durch Kunde per Link)
+- Datenbank-Wanderung **0161_reservation_return_links** (neue Tabelle, nichts Bestehendes
+  angefasst; Rückweg `DROP TABLE reservation_return_links`).
+- Buchungsseite einer laufenden Miete: Karte «Rückgabe durch Kunde» mit «Rückgabe-Link senden»,
+  «Link kopieren», «Neuen Link erzeugen» und «Link zurückziehen» (Recht `write`, nicht bei einer
+  Selbstmiete). Der Link gilt einmal, bis 7 Tage nach Mietende; gespeichert wird nur der
+  SHA-256 des Tokens (dazu eine verschlüsselte Kopie für «kopieren»). Ein neuer Link entwertet
+  den alten. Mail `reservation_return_link` (schlicht wie «Ihre Selbstmiete»), Verlauf und
+  `email_logs`.
+- Kundenseite `/<laden>/rueckgabe/<token>` ohne Anmeldung: dasselbe Formular wie die Rückgabe
+  der Selbstmiete (Rückgabeort mit Standort, Kilometer- bzw. Betriebsstundenstand gegen
+  Abholprotokoll und letzte Rückgabe, Pflichtfotos, Schäden, Unterschrift), je Position ein
+  Abschnitt. Das Formular steht jetzt einmal in `components/storefront/customer-return-form.tsx`
+  und wird von beiden genutzt.
+- Abschluss wie im Laden: Rückgabeprotokoll als `inspections`/`inspection_items`/
+  `inspection_photos` (Fotos im Bildspeicher unter `<laden>/inspections/`), unterschrieben,
+  Mehrkilometer und Verspätung nach dem Zeitpunkt des Abschickens (dieselbe Rechnung wie
+  `completeInspection`, jetzt in `lib/reservations/return-charges.ts`), Zusatzrechnung wie
+  bisher; Statuswechsel auf «abgeschlossen» über `changeReservationStatus` (Akteur `customer`).
+  Überall markiert «Rückgabe durch Kunde per Link» (`source: customer_return_link`). Kunde
+  bekommt eine Bestätigung mit dem Rückgabeprotokoll, Elvis eine Mail und die Meldung «Miete
+  abgeschlossen» nach seinen Benachrichtigungs-Einstellungen. Kaution bleibt Elvis' Schritt.
+- «Was ist neu»: Eintrag dazu.
+
+### Behoben
+- Server-Aktionen nahmen wieder nur 1 MB an (Next-Vorgabe): die Angabe
+  `serverActions.bodySizeLimit: "24mb"` aus v2 fehlte seit dem Wechsel auf v3, dazu begrenzt
+  der Proxy auf 10 MB. Betroffen waren die Fotos der Selbstmiete (Abholung und Rückgabe),
+  die als Data-URL in der Aktion reisen. Jetzt 24 MB für beides (`next.config.ts`).
 
 ## [v2.3.1-elvis.9] — 2026-12-21
 

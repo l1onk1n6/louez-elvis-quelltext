@@ -25,47 +25,11 @@ import { getRentalInspectionKind } from "@/lib/reservations/rental-operating-hou
 import { isValidStoreSlugInput, journeyBelongsToStore } from "@/lib/reservations/self-service-store-scope";
 import { pickupLocationForCustomerSubmit } from "@/lib/reservations/self-service-pickup";
 import { wellFormedPngDataUrlBytes } from "@/lib/pdf/png-check";
-import {
-  ADDITIONAL_INSPECTION_PHOTO_LABEL,
-  isOperatingHours,
-  OPERATING_HOURS_PHOTO_LABEL,
-  REQUIRED_INSPECTION_PHOTO_LABELS as requiredLabels,
-  DEPARTURE_PHOTO_LABELS as departureLabels,
-} from "@/lib/reservations/inspection-evidence";
-type Evidence = { caption: string; dataUrl: string };
-
-function validProtocolPhotos(photos: unknown, metered: boolean, returning: boolean, accessory: boolean): boolean {
-  if (!Array.isArray(photos) || photos.length > 10) return false;
-  // Bei der Abholung eines Fahrzeugs gehoert der Fuehrerausweis dazu --
-  // dieselbe Pflicht wie im Dashboard seit dem 10.12.2026 und Abschnitt 2
-  // der AGB. Im Selbstbedienungsweg steht niemand daneben, der ihn
-  // kontrollieren koennte; das Foto ist hier der einzige Beleg.
-  const required: readonly string[] = accessory
-    ? []
-    : metered
-      ? [OPERATING_HOURS_PHOTO_LABEL]
-      : returning
-        ? requiredLabels
-        : departureLabels;
-  if (!accessory && !metered && !returning && photos.length !== required.length) return false;
-  if (!photos.every((photo) =>
-    photo && typeof photo.dataUrl === "string" &&
-    (required.includes(photo.caption) || ((metered || accessory) && photo.caption === ADDITIONAL_INSPECTION_PHOTO_LABEL)) &&
-    isValidPrivatePhoto(photo.dataUrl)
-  )) return false;
-  return required.every((label) => photos.some((photo) => photo.caption === label));
-}
-function isValidPrivatePhoto(dataUrl: string) {
-  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
-  if (!match || dataUrl.length > 4_000_000) return false;
-  const bytes = Buffer.from(match[2]!, "base64");
-  if (bytes.length < 100) return false;
-  return match[1]!.toLowerCase() === "png"
-    ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    : match[1]!.toLowerCase() === "jpeg"
-      ? bytes[0] === 0xff && bytes[1] === 0xd8
-      : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
-}
+import { isOperatingHours } from "@/lib/reservations/inspection-evidence";
+import { validProtocolPhotos, type CustomerProtocolPhoto } from "@/lib/reservations/customer-protocol-photos";
+// Elvis (elvis.19): Fotopruefung nach lib/reservations/customer-protocol-photos.ts verschoben,
+// dieselbe Pruefung nutzt jetzt auch die Rueckgabe per Link.
+type Evidence = CustomerProtocolPhoto;
 
 /** Store-Kennung zum Kuerzel aus dem Pfad; null, wenn es den Store nicht gibt. */
 async function findStoreIdBySlug(storeSlug: string): Promise<string | null> {

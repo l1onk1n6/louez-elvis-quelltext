@@ -9,6 +9,7 @@ import { cn } from "@louez/utils";
 import { SOCIAL_NETWORK_LABELS, SocialNetworkIcon } from "@/components/shared/social-network-icon";
 import { PrivacyPolicyLink } from "@/components/storefront/privacy-policy-link";
 import { useChromeVariant } from "@/components/storefront/shell/use-chrome-variant";
+import { SourceCodeLink } from "@/components/storefront/source-code-link";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { resolveLouezCreditHref, type LouezCreditTarget } from "@/lib/storefront/util.louez-credit";
@@ -88,6 +89,7 @@ export const StoreFooter = ({
         {t("legalNotice")}
       </StorefrontLink>
       <PrivacyPolicyLink className={LINK_CLASS_NAME} />
+      <SourceCodeLink className={LINK_CLASS_NAME} />
     </nav>
   );
 

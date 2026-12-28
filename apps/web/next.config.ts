@@ -18,6 +18,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const isDev = process.env.NODE_ENV === "development";
 
+/** Groesste Anfrage einer Server-Aktion (Fotos der Kundenformulare). */
+const SERVER_ACTION_BODY_LIMIT = "24mb";
+
 const storageImagePattern = storageImageRemotePattern(process.env.S3_PUBLIC_URL);
 
 const nextConfig: NextConfig = {
@@ -29,6 +32,14 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: true,
   // Enable standalone output for Docker deployment
   output: "standalone",
+  // Elvis (elvis.19): Kundenformulare ohne Anmeldung schicken ihre Fotos als Data-URL in der
+  // Server-Aktion (Selbstmiete, Rueckgabe per Link: bis 18 MB, lib/reservations/
+  // customer-protocol-photos.ts). Next nimmt ohne Angabe nur 1 MB an, der Proxy 10 MB. v2 hatte
+  // hier 24 MB (v2.3.1-elvis.9); beim Wechsel auf v3 fehlte die Angabe.
+  experimental: {
+    serverActions: { bodySizeLimit: SERVER_ACTION_BODY_LIMIT },
+    proxyClientMaxBodySize: SERVER_ACTION_BODY_LIMIT,
+  },
   // A handoff's URL may hold a secret: the development request log leaves it out.
   logging: { incomingRequests: { ignore: [/^\/handoffs(?:\/|$)/] } },
   // The changelog reads its write-ups from content/whats-new/**/*.md at runtime.

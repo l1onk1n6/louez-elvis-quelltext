@@ -42,6 +42,7 @@ test("the customer's own pages stay open", () => {
     "/rental-intake/tok",
     "/eigenstaendige-anmietung/tok",
     "/stammkundenmiete/tok",
+    "/rueckgabe/tok",
     "/legal",
     "/terms",
     "/review",

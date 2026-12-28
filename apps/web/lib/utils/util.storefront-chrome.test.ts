@@ -26,6 +26,7 @@ test("every other page gets the default chrome", () => {
   assert.equal(getStorefrontChromeVariant("/rental-intake/tok"), "private");
   assert.equal(getStorefrontChromeVariant("/eigenstaendige-anmietung/tok"), "private");
   assert.equal(getStorefrontChromeVariant("/stammkundenmiete/tok"), "private");
+  assert.equal(getStorefrontChromeVariant("/rueckgabe/tok"), "private");
   assert.equal(getStorefrontChromeVariant("/legal"), "private");
   assert.equal(getStorefrontChromeVariant("/terms"), "private");
   // The payment return targets keep the checkout chrome, not the private one.

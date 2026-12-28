@@ -22,8 +22,11 @@ const USER = "okm_user_a_000000001";
 const CUSTOMER = "okm_customer_a_00001";
 const SIGNATURE = `data:image/png;base64,${"iVBORw0KGgo".padEnd(400, "A")}`;
 
-const shared: { contracts: { reservationId: string; regenerate?: boolean }[]; errors: unknown[] } =
-  { contracts: [], errors: [] };
+const shared: {
+  contracts: { reservationId: string; regenerate?: boolean }[];
+  errors: unknown[];
+  invoices: { paymentId: string; options: unknown }[];
+} = { contracts: [], errors: [], invoices: [] };
 Reflect.set(globalThis, "__louezInspectionOdometer", shared);
 
 const directory = mkdtempSync(join(tmpdir(), "louez-inspection-odometer-"));
@@ -62,6 +65,16 @@ export const generateContract = async (options) => { shared.contracts.push(optio
   "@/lib/test-reservations/lifecycle": stub(
     "lifecycle.mjs",
     "export const captureTestInspection = async () => {};",
+  ),
+  // elvis.19: die Zusatzrechnung nach der Rueckgabe (return-charges) -- hier nur mitgezaehlt.
+  "@/lib/invoicing/service": stub(
+    "invoicing.mjs",
+    `const shared = globalThis.__louezInspectionOdometer;
+export const generateInvoiceForPayment = async (paymentId, options) => { shared.invoices.push({ paymentId, options }); return { status: "skipped", reason: "test" }; };`,
+  ),
+  "@/lib/invoicing/mileage-invoice-email": stub(
+    "mileage-mail.mjs",
+    "export const sendMileageInvoiceEmail = async () => ({ sent: false });",
   ),
 };
 // Its real path, where pnpm puts its own dependencies beside it (as inspection-photo-files).
@@ -124,6 +137,7 @@ describe(
     beforeEach(() => {
       shared.contracts.length = 0;
       shared.errors.length = 0;
+      shared.invoices.length = 0;
     });
 
     /** A reservation of one product in `category` (null: no category), and its inspection(s). */
@@ -333,6 +347,70 @@ describe(
         { success: true },
       );
       assert.equal((await readInspection(inspectionId)).status, "signed");
+    });
+
+    // --- elvis.19: die Nachbelastung der Rueckgabe steht seit dem Umbau in
+    // lib/reservations/return-charges.ts (dieselbe Rechnung wie die Rueckgabe per Link).
+    // Dieser Fall haelt fest, was completeInspection davor schrieb.
+
+    test("Gutfall: eine Rueckgabe ueber den Freikilometern schreibt die Mehrkilometer wie bisher", async () => {
+      const { reservationId, inspectionId } = await seed({
+        category: "Kombi",
+        type: "return",
+        status: "draft",
+        departureOdometerKm: 1_000,
+      });
+      const [line] = await louezDb.db
+        .select({ id: louezDb.reservationItems.id })
+        .from(louezDb.reservationItems)
+        .where(eq(louezDb.reservationItems.reservationId, reservationId));
+      const itemId = `okm_parity_item_${String(counter).padStart(5, "0")}`;
+      await louezDb.db.insert(louezDb.inspectionItems).values({
+        id: itemId,
+        inspectionId,
+        reservationItemId: line!.id,
+        productSnapshot: { name: "Kombi" },
+        overallCondition: "good",
+      });
+      await louezDb.db.insert(louezDb.inspectionPhotos).values(
+        ["Fahrzeug von vorne", "Beifahrerseite", "Heck", "Fahrerseite", "Tachostand"].map((caption, index) => ({
+          id: `okm_parity_photo_${index}${String(counter).padStart(3, "0")}`,
+          inspectionItemId: itemId,
+          photoKey: `${STORE}/inspections/view${index}.jpg`,
+          photoUrl: `/files/${STORE}/inspections/view${index}.jpg`,
+          caption,
+          displayOrder: index,
+        })),
+      );
+      // 2 Miettage à 100 km frei (Vorgabe der Buchung), Satz 0.30: 1000 km gefahren, 800 zu viel.
+      assert.deepEqual(await complete(inspectionId, 2_000), { success: true, repairDowntimeSuggestion: undefined });
+      const [row] = await louezDb.db
+        .select({
+          status: louezDb.inspections.status,
+          excessKm: louezDb.inspections.excessKm,
+          mileageChargeAmount: louezDb.inspections.mileageChargeAmount,
+        })
+        .from(louezDb.inspections)
+        .where(eq(louezDb.inspections.id, inspectionId));
+      assert.deepEqual(row, { status: "completed", excessKm: 800, mileageChargeAmount: "240.00" });
+      const charges = await louezDb.db
+        .select({
+          id: louezDb.payments.id,
+          amount: louezDb.payments.amount,
+          type: louezDb.payments.type,
+          status: louezDb.payments.status,
+          notes: louezDb.payments.notes,
+        })
+        .from(louezDb.payments)
+        .where(eq(louezDb.payments.reservationId, reservationId));
+      assert.equal(charges.length, 1);
+      assert.deepEqual(
+        { amount: charges[0]!.amount, type: charges[0]!.type, status: charges[0]!.status, notes: charges[0]!.notes },
+        { amount: "240.00", type: "adjustment", status: "pending", notes: "Mehrkilometer: 800 km" },
+      );
+      assert.deepEqual(shared.invoices.map((call) => call.paymentId), [charges[0]!.id]);
+      const types = (await activities(reservationId)).map(({ type }) => type).sort();
+      assert.deepEqual(types, ["inspection_return_completed", "payment_initiated"]);
     });
   },
 );

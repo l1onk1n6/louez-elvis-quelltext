@@ -108,6 +108,7 @@ import type { SelbstbedienungsBelege } from "@/lib/reservations/selbstbedienung-
 import { MileageCard, type MileageReadings } from "./mileage-card";
 import { undoLatestReservationWorkflowAction } from "../actions";
 import { SelbstbedienungsBelegeCard } from "./selbstbedienung-belege-card";
+import { ReturnLinkCard, type ReturnLinkCardState } from "./return-link-card";
 import {
   ReservationHeader,
   type ReservationMenuEntry,
@@ -224,6 +225,8 @@ interface ReservationDetailClientProps {
   dateRequest?: ReservationDateRequest | null;
   /** Elvis (selbstmiete): Fotos und Rueckgabeprotokoll einer Selbstmiete. */
   selbstbedienungsBelege?: SelbstbedienungsBelege | null;
+  /** Elvis (elvis.19): Rueckgabe durch Kunde per Link; null = keine Karte. */
+  returnLink?: ReturnLinkCardState | null;
   /** Elvis (kilometer.1/.3): Freikilometer und Protokollstaende, null = keine Karte. */
   kilometer?: {
     dailyMileageAllowanceKm: number;
@@ -333,6 +336,7 @@ function ReservationDetailView({
   partialReturnMaintenanceAllowed = false,
   dateRequest = null,
   selbstbedienungsBelege = null,
+  returnLink = null,
   kilometer = null,
   onBack,
   onPreviewEmail,
@@ -1455,6 +1459,13 @@ function ReservationDetailView({
             />
             {selbstbedienungsBelege && (
               <SelbstbedienungsBelegeCard reservationId={reservationId} belege={selbstbedienungsBelege} />
+            )}
+            {returnLink && status === "ongoing" && (
+              <ReturnLinkCard
+                reservationId={reservationId}
+                state={returnLink}
+                timezone={storeTimezone || "Europe/Zurich"}
+              />
             )}
             {canUndoWorkflowAction && (
               <div data-elvis-undo-workflow>
