@@ -318,11 +318,15 @@ export function InspectionReportDocument({
         <View style={styles.signatureSection} wrap={false}>
           <Text style={styles.sectionTitle}>{t.sections.signature}</Text>
 
-          {inspection.customerSignature ? (
+          {/* Elvis 24.12.2026: ein unterschriebenes Protokoll bleibt unterschrieben, auch wenn das
+              Bild der Unterschrift nicht vollstaendig ist und darum nicht gerendert wird. */}
+          {inspection.customerSignature || inspection.signedAt ? (
             <View style={styles.signatureContent}>
               <View style={styles.signatureBox}>
                 <Text style={styles.signatureLabel}>{t.signature.customerSignature}</Text>
-                <Image src={inspection.customerSignature} style={styles.signatureImage} />
+                {inspection.customerSignature ? (
+                  <Image src={inspection.customerSignature} style={styles.signatureImage} />
+                ) : null}
               </View>
               <View style={styles.signatureDetails}>
                 {inspection.signedAt && (

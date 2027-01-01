@@ -17,6 +17,7 @@ import {
 } from "@louez/db";
 import { asc, eq, and, sql } from "drizzle-orm";
 import { readStoreLogoForPdf, readStoredImageForPdf } from "./image-utils";
+import { renderablePngDataUrl } from "./png-check";
 import type { ConditionRating } from "@louez/types";
 
 interface GenerateInspectionReportOptions {
@@ -145,7 +146,9 @@ export async function generateInspectionReport({
         createdAt: inspection.createdAt,
         signedAt: inspection.signedAt,
         signatureIp: inspection.signatureIp,
-        customerSignature: inspection.customerSignature,
+        // Elvis (G8a-Nebenbefund, 24.12.2026): nur ein vollstaendiges PNG rendern, sonst rechnet
+        // react-pdf an einem kaputten Bild minutenlang (wie beim Vertrag, 364177bcf).
+        customerSignature: renderablePngDataUrl(inspection.customerSignature),
         items: itemsWithPhotos,
       },
       store: {

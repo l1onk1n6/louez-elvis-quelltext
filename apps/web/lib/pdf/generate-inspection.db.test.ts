@@ -73,7 +73,10 @@ describe("inspection report (database)", { skip: skipWithoutTestDatabase() }, ()
   });
 
   /** A departure inspection with one item per entry, each with its photos as given. */
-  async function inspection(items: Array<Array<{ key: string; displayOrder: number }>>) {
+  async function inspection(
+    items: Array<Array<{ key: string; displayOrder: number }>>,
+    signature: { customerSignature: string; signedAt: Date } | null = null,
+  ) {
     const reservationId = nextId("res");
     await louezDb.db.insert(louezDb.reservations).values({
       id: reservationId,
@@ -90,7 +93,13 @@ describe("inspection report (database)", { skip: skipWithoutTestDatabase() }, ()
     const inspectionId = nextId("ins");
     await louezDb.db
       .insert(louezDb.inspections)
-      .values({ id: inspectionId, storeId: STORE, reservationId, type: "departure" });
+      .values({
+        id: inspectionId,
+        storeId: STORE,
+        reservationId,
+        type: "departure",
+        ...(signature ? { status: "signed" as const, ...signature } : {}),
+      });
     for (const photos of items) {
       const reservationItemId = nextId("itm");
       await louezDb.db.insert(louezDb.reservationItems).values({
@@ -177,5 +186,59 @@ describe("inspection report (database)", { skip: skipWithoutTestDatabase() }, ()
 
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     assert.equal(embeddedImages(pdf), 0);
+  });
+
+  // Elvis (G8a-Nebenbefund, 24.12.2026): wie beim Vertrag rendert der Bericht nur eine
+  // vollstaendige PNG-Unterschrift. Ohne Pruefung brach der Bericht an diesem Bild ab (Z_DATA_ERROR,
+  // gemessen 24.12.); PNG-Kopf + Zufallsbytes liess beim Vertrag react-pdf minutenlang rechnen.
+  test("a signature that is a complete PNG is embedded", async () => {
+    const png = await sharp({
+      // Opaque, so it embeds as one image object (an alpha channel adds a soft mask).
+      create: { width: 300, height: 100, channels: 3, background: { r: 255, g: 255, b: 255 } },
+    })
+      .png()
+      .toBuffer();
+    const inspectionId = await inspection([], {
+      customerSignature: `data:image/png;base64,${png.toString("base64")}`,
+      signedAt: new Date("2031-05-10T09:30:00.000Z"),
+    });
+    stored.set(LOGO, new Error("no logo"));
+
+    const { buffer } = await report.generateInspectionReport({ inspectionId, locale: "en" });
+    assert.equal(embeddedImages(Buffer.from(buffer)), 1);
+  });
+
+  test("a signature that is no complete PNG is left out and the report still renders", async () => {
+    // A valid header and IHDR announcing a large image, then bytes that are no image data.
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(12000, 0);
+    ihdr.writeUInt32BE(12000, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    const raw = (type: string, data: Buffer) => {
+      const out = Buffer.alloc(12 + data.length);
+      out.writeUInt32BE(data.length, 0);
+      out.write(type, 4, "latin1");
+      data.copy(out, 8);
+      return out;
+    };
+    const broken = Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      raw("IHDR", ihdr),
+      raw("IDAT", Buffer.from(Array.from({ length: 400 }, (_, i) => (i * 7919 + 13) % 256))),
+      raw("IEND", Buffer.alloc(0)),
+    ]);
+    const inspectionId = await inspection([], {
+      customerSignature: `data:image/png;base64,${broken.toString("base64")}`,
+      signedAt: new Date("2031-05-10T09:30:00.000Z"),
+    });
+    stored.set(LOGO, new Error("no logo"));
+
+    const started = Date.now();
+    const { buffer } = await report.generateInspectionReport({ inspectionId, locale: "en" });
+    const pdf = Buffer.from(buffer);
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.equal(embeddedImages(pdf), 0);
+    assert.ok(Date.now() - started < 30_000, "the report must not hang on a broken signature");
   });
 });
