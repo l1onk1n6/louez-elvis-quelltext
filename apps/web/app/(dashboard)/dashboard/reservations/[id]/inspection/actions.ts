@@ -16,7 +16,6 @@ import {
   inspectionItems,
   inspectionPhotos,
   inspections,
-  marketplaceLicenseUploads,
   payments,
   productUnits,
   products,
@@ -38,6 +37,7 @@ import { log } from "@/lib/evlog";
 import { generateContract } from "@/lib/pdf/generate";
 import { isInspectionResumable } from "@/lib/reservations/inspection-draft";
 import { checkDepositWaiver, WAIVED_DEPOSIT_STATUS } from "@/lib/reservations/deposit-waiver";
+import { hasOnlineLicenseUpload } from "@/lib/reservations/online-license";
 import {
   type DepartureLicenseEvidence,
   getMissingVehiclePhotoLabels,
@@ -586,17 +586,7 @@ export async function completeInspection(
       const confirmedOnline = licenseCheckedOnline === true;
       let onlineUploadExists = false;
       if (!hasPhoto && confirmedOnline) {
-        const [onlineUpload] = await db
-          .select({ id: marketplaceLicenseUploads.id })
-          .from(marketplaceLicenseUploads)
-          .where(
-            and(
-              eq(marketplaceLicenseUploads.storeId, store.id),
-              eq(marketplaceLicenseUploads.reservationId, inspection.reservationId),
-            ),
-          )
-          .limit(1);
-        onlineUploadExists = Boolean(onlineUpload);
+        onlineUploadExists = await hasOnlineLicenseUpload(store.id, inspection.reservationId);
       }
       licenseEvidence = resolveDepartureLicenseEvidence({
         hasPhoto,

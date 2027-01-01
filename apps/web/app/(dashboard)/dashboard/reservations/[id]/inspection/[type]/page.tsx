@@ -10,7 +10,6 @@ import {
   inspectionItems,
   inspectionPhotos,
   inspections,
-  marketplaceLicenseUploads,
   payments,
   productUnits,
   products,
@@ -26,6 +25,7 @@ import { DashboardBreadcrumbLabel } from "@/components/dashboard/dashboard-bread
 
 import { buildInitialInspections, isInspectionResumable } from "@/lib/reservations/inspection-draft";
 import { isDepositWaivable } from "@/lib/reservations/deposit-waiver";
+import { hasOnlineLicenseUpload } from "@/lib/reservations/online-license";
 import {
   isRippaAccessory,
   usesOperatingHours,
@@ -431,20 +431,11 @@ export default async function InspectionPage({ params }: PageProps) {
 
   // Abholung (elvis.13): Online-Fuehrerausweis vorhanden? Kaution abwaehlbar?
   // Gleiche Regeln wie completeInspection; der Server prueft erneut.
-  let hasOnlineLicenseUpload = false;
+  let hasOnlineLicenseUploadFlag = false;
   let depositWaivable = false;
   if (inspectionType === "departure") {
-    const [[onlineUpload], [collectedDeposit]] = await Promise.all([
-      db
-        .select({ id: marketplaceLicenseUploads.id })
-        .from(marketplaceLicenseUploads)
-        .where(
-          and(
-            eq(marketplaceLicenseUploads.storeId, store.id),
-            eq(marketplaceLicenseUploads.reservationId, reservationId),
-          ),
-        )
-        .limit(1),
+    const [onlineUpload, [collectedDeposit]] = await Promise.all([
+      hasOnlineLicenseUpload(store.id, reservationId),
       db
         .select({ id: payments.id })
         .from(payments)
@@ -457,7 +448,7 @@ export default async function InspectionPage({ params }: PageProps) {
         )
         .limit(1),
     ]);
-    hasOnlineLicenseUpload = Boolean(onlineUpload);
+    hasOnlineLicenseUploadFlag = onlineUpload;
     depositWaivable = isDepositWaivable({
       source: reservation.source,
       depositAmount: Number(reservation.depositAmount),
@@ -470,7 +461,7 @@ export default async function InspectionPage({ params }: PageProps) {
     <>
       {breadcrumbLabels}
       <InspectionWizard
-        hasOnlineLicenseUpload={hasOnlineLicenseUpload}
+        hasOnlineLicenseUpload={hasOnlineLicenseUploadFlag}
         depositWaivable={depositWaivable}
         requiresOdometer={requiresOdometer}
         unlimitedMileage={reservation.dailyMileageAllowanceKm === 0}
