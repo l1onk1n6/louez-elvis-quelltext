@@ -846,7 +846,7 @@
       "mustKeepOwner": "Mindestens ein Inhaber muss bestehen bleiben.",
       "menu": {
         "quotes": "Angebote",
-        "fastTrack": "Kundendaten anfordern",
+        "fastTrack": "Schnellmiete",
         "invoices": "Rechnungen",
         "home": "Startseite",
         "reservations": "Reservierungen",
@@ -1221,7 +1221,7 @@
       "menu": "Menü",
       "quotes": "Angebote",
       "invoices": "Rechnungen",
-      "fastTrack": "Kundendaten anfordern",
+      "fastTrack": "Schnellmiete",
       "stammkundenmiete": "Selbstmiete"
     },
     "multiStore": {
@@ -8550,7 +8550,7 @@
       "visibilityAi": "Von KI gefunden werden",
       "analyticsAi": "KI-Besuche",
       "visibilityPartners": "Partner",
-      "fastTrack": "Kundendaten anfordern"
+      "fastTrack": "Schnellmiete"
     },
     "notificationsCenter": {
       "title": "Benachrichtigungen",
@@ -12916,10 +12916,10 @@
     }
   },
   "fastTrack": {
-    "fastTrack": "Kundendaten anfordern",
+    "fastTrack": "Schnellmiete für Neukunden",
     "loyalRentalTitle": "Selbstmiete",
     "loyalRentalDescription": "Erstellen Sie einen persönlichen Link für Abholung, Vertrag, Verlängerung und Rückgabe.",
-    "fastTrackDescription": "Fahrzeugkategorie und Zeitraum auswählen, den Mietvertrag als PDF herunterladen und den Datenlink an einen neuen Kunden senden.",
+    "fastTrackDescription": "Für neue Kunden ohne Konto: Fahrzeug und Zeitraum wählen, dann bekommt der Kunde einen Link. Darüber gibt er seine Daten ein und lädt den Führerausweis hoch. Das Fahrzeug bleibt so lange für ihn reserviert. Die Übergabe machen Sie wie gewohnt selbst.",
     "customer": "Kunde",
     "product": "Fahrzeug",
     "start": "Mietbeginn",
@@ -12959,6 +12959,6 @@
     "driverLicenseDeferred": "Führerausweis nicht mitgesendet. Der Kunde muss den Ausweis vor der Fahrzeugübergabe vorzeigen."
   },
   "navigation": {
-    "fastTrack": "Kundendaten anfordern"
+    "fastTrack": "Schnellmiete"
   }
 }
